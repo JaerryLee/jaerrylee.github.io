@@ -1,0 +1,9 @@
+numpy==2.0.2
+pandas==2.3.3
+psycopg[binary]==3.2.13
+scipy==1.13.1
+matplotlib==3.9.4
+PyMySQL==1.2.4
+pymongo==4.18.3
+redis==7.0.1
+celery==5.6.3
