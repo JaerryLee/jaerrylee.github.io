@@ -69,3 +69,20 @@ node pgvector.mjs
 ```
 
 PGlite의 pgvector 0.8.7에서 테넌트 필터가 적용된 정확 검색의 반환 순서가 11, 12, 13이었다. 벡터 2,000개를 추가한 단일 질의에서 HNSW 인덱스를 사용했고, 정확 검색 대비 recall@10이 1.0이었다.
+
+## 변경 로그, Parquet, 스냅샷 격리, 비율 지표
+
+추가 실습은 각자 독립적으로 실행할 수 있다. 변경 로그는 Python 표준 라이브러리와 임시 SQLite 파일을 쓰고, 두 세션 격리 실습은 기본 연결 설정인 `LAB_PG_DSN`을 사용한다. 격리 실습은 이름을 임의로 만든 스키마만 사용하고 종료 전에 정리한다. Parquet 실습은 임시 디렉터리에 두 파일을 생성한다.
+
+```bash
+python cdc_replay.py
+python -m pip install duckdb==1.4.4
+python parquet_scan.py
+python snapshot_isolation.py
+python ratio_uncertainty.py
+```
+
+- [변경 데이터 캡처 글](https://jaerrylee.github.io/posts/cdc-and-replay/)에서 상태 갱신과 오프셋을 함께 롤백하고, 재실행 후 삭제된 주문이 옛 버전으로 다시 생성되지 않는 것을 확인했다.
+- [Parquet 글](https://jaerrylee.github.io/posts/columnar-parquet-analytics/)에서 131,072행의 두 파일이 같은 집계를 반환했다. 날짜 통계가 필터와 겹친 로우 그룹은 날짜순 파일에서 1/16개, 날짜가 섞인 파일에서 16/16개였다.
+- [쓰기 편향 글](https://jaerrylee.github.io/posts/snapshot-isolation-and-write-skew/)에서 PostgreSQL 18.7의 REPEATABLE READ는 당직자 0명을 남겼다. SERIALIZABLE에서는 한 세션이 `40001`로 실패했고 한 명이 남았다.
+- [비율 지표 글](https://jaerrylee.github.io/posts/ratio-metrics-and-uncertainty/)에서 사용자 단위의 델타 방법과 부트스트랩 구간을 비교했다. 델타 방법의 표준오차는 0.81%p, 세션 독립을 가정한 값은 0.57%p였다.

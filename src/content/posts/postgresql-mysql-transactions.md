@@ -37,3 +37,5 @@ MySQL 8.4 InnoDB에서 `REPEATABLE READ`로 설정한 세션은 첫 일반 읽�
 세션 A가 세션 B를 기다리고 B도 A를 기다리면 대기 그래프에 순환이 생긴다. DB는 데드락에서 한 트랜잭션을 중단할 수 있다. 여러 행을 항상 같은 순서로 잠그면 순환을 줄일 수 있다. 재시도가 필요한 경우 먼저 실패한 트랜잭션을 롤백하고, 최신 상태를 다시 읽는 지점부터 시작한다. 이미 외부 API를 호출한 작업에는 같은 업무 요청을 식별할 키와 결과 확인 방법이 필요하다.
 
 실습은 PostgreSQL 18.7과 MySQL 8.4.9에서 위 상태를 확인했다. [두 세션 실습 코드](/lab/data-systems/database_ops.py) · [인덱스와 실행 계획](/posts/indexes-and-query-plans/) · [문서의 버전 조건 갱신](/posts/mongodb-document-concurrency/)
+
+서로 다른 두 행을 수정하는 트랜잭션이 같은 업무 규칙을 어기는 경우도 있다. PostgreSQL에서 두 격리 수준으로 같은 순서를 실행했다. [스냅샷 격리와 쓰기 편향](/posts/snapshot-isolation-and-write-skew/)

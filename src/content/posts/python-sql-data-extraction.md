@@ -47,3 +47,5 @@ daily = events.groupby("day")["user_id"].nunique().rename("dau")
 11월 7일 23:59:59에 발생한 4,000원 결제 로그가 11월 8일 02:00에 도착했다고 가정했다. 11월 8일 00시까지 수집한 데이터로는 이전 날짜 두 건의 집계만 표시된다. 다음 날까지 다시 보면 11월 7일 결제가 4,000원 추가된다. 집계 테이블을 갱신할 때는 해당 날짜의 전체 거래를 다시 계산하고, 집계 키를 기준으로 같은 값으로 대체할 수 있다. 이 방식에서는 같은 입력으로 재실행한 결과와 전체 재계산한 해당 날짜의 결과를 비교한다.
 
 공개 실습은 PostgreSQL 임시 테이블을 사용한다. DAU, 결측 키, 수집 마감이 바뀔 때의 결제 집계를 함께 검증한다. [Python 실습](/lab/data-systems/analytics.py) · [데이터와 실행 안내](/lab/data-systems/README.md) · [이벤트 품질 설계](/posts/event-data-quality/)
+
+원본을 Parquet로 보관했다면 필요한 열과 날짜만 읽도록 쿼리와 파일을 구성할 수 있다. 같은 데이터를 두 배치에 저장한 뒤 읽기 범위를 비교했다. [Parquet의 열 선택과 날짜 조건](/posts/columnar-parquet-analytics/)
