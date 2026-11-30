@@ -1,0 +1,1161 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="카카오엔터프라이즈 Database Engineer 전화인터뷰 준비. 공고, 프로젝트, 복제와 고가용성, 데이터 정합성, 장애 대응.">
+  <title>카카오엔터프라이즈 Database Engineer 면접 노트</title>
+  <style>
+    :root { color-scheme: light; --bg:#eff3f0; --paper:#fff; --text:#1b2923; --muted:#4d6056; --accent:#1c624b; --line:#d9e4dc; --soft:#f5f8f5; --max:1190px; }
+    * { box-sizing:border-box; }
+    html { scroll-padding-top:32px; }
+    body { margin:0; background:var(--bg); color:var(--text); font:16px/1.72 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; overflow-wrap:anywhere; word-break:keep-all; }
+    a { color:var(--accent); text-underline-offset:3px; }
+    :focus-visible { outline:3px solid #3d8a6f; outline-offset:4px; }
+    .skip { position:fixed; left:16px; top:-60px; z-index:4; padding:8px 14px; color:var(--text); background:#fff; border-radius:6px; }
+    .skip:focus { top:12px; }
+    .wrap { width:min(var(--max),calc(100% - 64px)); margin-inline:auto; }
+    .hero { color:#f3fbf7; background:#162e27; padding:58px 0 52px; }
+    .hero h1 { max-width:880px; font-size:clamp(1.9rem,5vw,3.42rem); line-height:1.16; letter-spacing:-.055em; margin:0 0 18px; font-weight:760; }
+    .role { margin:0 0 7px; color:#b9dcc9; font-size:.94rem; font-weight:650; letter-spacing:.015em; }
+    .meta { display:flex; flex-wrap:wrap; gap:5px 14px; color:#dcf0e5; margin:0 0 10px; font-size:.96rem; }
+    .meta span + span::before { content:"·"; margin-right:14px; color:#99bea9; }
+    .hero a { color:#e5f5eb; font-size:.9rem; }
+    .shell { display:grid; grid-template-columns:208px minmax(0,1fr); gap:32px; padding:38px 0 68px; align-items:start; }
+    .side { position:sticky; top:24px; color:var(--muted); }
+    nav { display:grid; gap:4px; }
+    nav a { display:block; padding:7px 9px; text-decoration:none; border-radius:5px; color:#284539; font-weight:650; font-size:.94rem; }
+    nav a:hover { background:#e0ebe2; }
+    nav .offset { padding-left:20px; font-size:.87rem; font-weight:480; }
+    .tools { display:grid; gap:7px; margin-top:18px; border-top:1px solid var(--line); padding:16px 7px 0; }
+    button { appearance:none; border:1px solid #b9cbbf; background:#f9fbf9; color:#254737; font:inherit; font-size:.85rem; font-weight:670; text-align:left; border-radius:6px; padding:7px 11px; cursor:pointer; }
+    button:hover { background:#e7f0e8; }
+    main { min-width:0; }
+    main > section { padding:32px 37px; margin:0 0 18px; border:1px solid var(--line); background:var(--paper); border-radius:12px; }
+    h2,h3,h4 { font-weight:720; line-height:1.32; letter-spacing:-.028em; }
+    h2 { font-size:clamp(1.48rem,3vw,1.95rem); margin:0 0 18px; }
+    h3 { font-size:1.17rem; margin:22px 0 9px; }
+    h4 { margin:0 0 4px; font-size:1rem; }
+    p { margin:0 0 12px; }
+    section p:last-child, li p:last-child { margin-bottom:0; }
+    ul,ol { padding-left:23px; margin:10px 0; }
+    li + li { margin-top:6px; }
+    .intro { color:var(--muted); }
+    .ref-table th:first-child { width:28%; min-width:155px; }
+    .ref-table tbody th a { color:var(--text); }
+    .sheet-org { display:block; color:var(--muted); margin-top:1px; font-size:.82rem; font-weight:450; }
+    .original { margin:15px 0 19px; background:var(--soft); padding:16px 19px; border:1px solid var(--line); border-left:4px solid #89aa97; border-radius:7px; }
+    .original > :first-child { margin-top:0; }
+    .original > :last-child { margin-bottom:0; }
+    .original h3:first-child { color:#325e49; font-size:.96rem; margin-bottom:11px; }
+    .original h3:not(:first-child) { font-size:1.04rem; margin-top:16px; }
+    .project + .project { margin-top:28px; border-top:1px solid var(--line); padding-top:5px; }
+    .org { display:inline-block; color:var(--muted); vertical-align:middle; margin-left:8px; font-size:.8rem; font-weight:510; }
+    .annotation { margin:7px 0; border:1px solid var(--line); border-radius:7px; background:#fff; }
+    .annotation[open] { border-color:#b4cabb; }
+    .annotation summary { display:flex; align-items:flex-start; gap:11px; padding:10px 13px; font-weight:680; line-height:1.5; cursor:pointer; }
+    .annotation summary::-webkit-details-marker { display:none; }
+    .annotation summary::after { content:"+"; margin-left:auto; color:var(--accent); font-weight:740; }
+    .annotation[open] summary::after { content:"−"; }
+    .annotation .ordinal { min-width:2ch; color:#436858; font-size:.82rem; font-variant-numeric:tabular-nums; padding-top:2px; }
+    .annotation-body { padding:1px 16px 15px; }
+    .sentence { margin:7px 0 10px; padding:8px 12px; background:var(--soft); border-left:3px solid #a4bdad; color:#32483d; font-size:.92rem; }
+    dl.answers { margin:10px 0 0; }
+    .answers div { display:grid; grid-template-columns:76px 1fr; column-gap:10px; padding:5px 0; }
+    dt { color:#255643; font-weight:720; font-size:.91rem; }
+    dd { margin:0; }
+    .sublist { list-style:none; margin:4px 0 23px; padding:0; }
+    .sublist li { padding:10px 0; border-bottom:1px solid var(--line); margin:0; }
+    .sublist li a { font-size:.88rem; }
+    .scope { border-left:3px solid #89aa97; padding:2px 0 2px 14px; color:var(--muted); }
+    details.transfer { padding:12px 14px; border:1px solid var(--line); border-radius:7px; }
+    details.transfer summary { cursor:pointer; font-weight:680; }
+    .job-nav { display:flex; flex-wrap:wrap; gap:8px; margin:15px 0 18px; }
+    .job-nav a { display:inline-block; background:var(--soft); border:1px solid var(--line); border-radius:6px; color:var(--accent); font-weight:680; font-size:.88rem; text-decoration:none; padding:5px 10px; }
+    .job-nav a:hover { background:#e7f0e8; }
+    .job-group + .job-group { margin-top:26px; }
+    .job-group h3 { margin:14px 0 2px; }
+    .job-item { border:1px solid var(--line); border-radius:8px; margin:8px 0; }
+    .job-item[open] { border-color:#b4cabb; }
+    .job-item summary { display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:14px; row-gap:2px; padding:10px 14px; cursor:pointer; line-height:1.55; }
+    .job-item summary::-webkit-details-marker { display:none; }
+    .job-item summary::after { grid-column:2; grid-row:1 / span 2; content:"+"; font-weight:720; color:var(--accent); }
+    .job-item[open] summary::after { content:"−"; }
+    .job-item-title { font-weight:710; grid-column:1; }
+    .job-item-summary { grid-column:1; font-size:.9rem; color:var(--muted); }
+    .job-item-body { padding:5px 14px 13px; }
+    .job-item-body .answers div { grid-template-columns:88px minmax(0,1fr); padding:7px 0; border-top:1px solid var(--line); }
+    .job-item-body dd p { margin:3px 0 0; }
+    .role-question { border:1px solid var(--line); border-radius:7px; margin:8px 0; }
+    .role-question summary { cursor:pointer; font-weight:690; padding:11px 14px; }
+    .role-question[open] { border-color:#b4cabb; }
+    .question-body { padding:0 14px 13px; }
+    .question-body blockquote { margin-top:0; }
+    .question-sources { margin-top:6px; color:var(--muted); font-size:.86rem; }
+    blockquote:not(.sentence) { border-left:3px solid #89aa97; background:var(--soft); padding:12px 15px; margin:14px 0; }
+    blockquote > :last-child { margin-bottom:0; }
+    .table-region { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; font-size:.93rem; margin:10px 0 17px; }
+    thead { color:#28503f; background:#edf4ee; }
+    th,td { text-align:left; vertical-align:top; border-bottom:1px solid var(--line); padding:9px 11px; }
+    th:first-child,td:first-child { min-width:103px; }
+    @media (max-width:880px) {
+      .wrap { width:min(var(--max),calc(100% - 36px)); }
+      .shell { grid-template-columns:1fr; gap:16px; padding-top:19px; }
+      .side { position:static; }
+      nav { display:flex; flex-wrap:wrap; gap:2px; }
+      nav a, nav .offset { padding:5px 8px; font-size:.88rem; }
+      nav .offset { display:none; }
+      .tools { display:flex; flex-wrap:wrap; margin:8px 0 0; padding:9px 0 0; }
+      main > section { padding:22px 24px; }
+      .hero { padding:39px 0 31px; }
+    }
+    @media (max-width:520px) {
+      .wrap { width:calc(100% - 24px); }
+      main > section { padding:18px; }
+      .ref-table th:first-child { min-width:125px; }
+      .answers div { grid-template-columns:1fr; }
+      .job-item-body .answers div { grid-template-columns:1fr; }
+      .meta { display:block; }
+      .meta span { display:block; }
+      .meta span + span::before { content:none; }
+    }
+    @media print {
+      @page { size:A4; margin:13mm; }
+      body { background:#fff; }
+      .wrap { width:100%; }
+      .hero { padding:0 0 13px; color:#162e27; background:#fff; }
+      .hero h1 { font-size:25pt; }
+      .hero .role,.hero .meta,.hero a { color:#294f3e; }
+      .shell { display:block; padding:9px 0; }
+      .side,.skip { display:none; }
+      main > section { margin:0 0 12px; padding:12px 0; border:0; }
+      .annotation,.role-question,.job-item { break-inside:avoid; }
+      body.print-sheet main > section:not(#summary) { display:none; }
+      body.print-sheet #summary h2 { margin:0 0 8px; font-size:18pt; }
+      body.print-sheet #summary { font-size:10pt; line-height:1.45; }
+      body.print-sheet #summary table { font-size:9.5pt; line-height:1.35; }
+      body.print-sheet #summary th,body.print-sheet #summary td { padding:5px 7px; }
+      body.print-sheet #summary tr { break-inside:avoid; }
+      body.print-sheet #summary .scope { margin-top:5px; }
+    }
+    :root { --bg:#f0f4f2; --text:#192823; --muted:#486057; --accent:#155b44; --line:#d2ded5; --soft:#f5f8f5; }
+    html { scroll-padding-top:66px; }
+    body { font-size:16px; line-height:1.75; }
+    .wrap { width:min(var(--max),calc(100% - 56px)); }
+    .quickbar { position:sticky; top:0; z-index:3; border-bottom:1px solid var(--line); background:#f7faf8; }
+    .quickbar .wrap { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:48px; }
+    .quickbar a { display:inline-flex; align-items:center; min-height:44px; font-weight:700; font-size:.9rem; text-decoration:none; }
+    .quickbar a:hover { text-decoration:underline; }
+    .skip:focus { z-index:5; }
+    .hero { background:#102c24; border-bottom:4px solid #93b8a5; }
+    .hero h1 { margin:8px 0 11px; }
+    .hero .meta { display:block; max-width:44rem; margin:0; }
+    .side { top:66px; max-height:calc(100vh - 78px); overflow-y:auto; scrollbar-width:thin; padding:2px 5px 12px; }
+    .toc-label { color:var(--text); font-size:1rem; margin:8px 8px 7px; }
+    main > section { margin-bottom:20px; }
+    .lead { color:#354f43; font-size:1.04rem; line-height:1.75; }
+    .steps { padding-left:25px; }
+    .steps li { padding-left:3px; margin-bottom:9px; }
+    .glossary { margin:13px 0; }
+    .glossary > div { border-top:1px solid var(--line); padding:8px 0; }
+    .glossary dt { font-size:.96rem; }
+    .sheet-scroll, .summary-scroll { max-width:100%; overflow-x:auto; margin:12px 0 16px; }
+    .sheet-scroll table, .summary-scroll table { margin:0; }
+    .sheet-scroll table { min-width:530px; }
+    .sheet-scroll caption { text-align:left; color:var(--muted); padding:0 0 8px; font-weight:630; }
+    .summary-scroll .ref-table th:first-child { width:31%; min-width:0; }
+    code { font:.9em/1.5 ui-monospace,SFMono-Regular,Consolas,monospace; color:#174e3d; border-radius:4px; background:#edf4ef; padding:1px 4px; }
+    pre { margin:13px 0 17px; background:#17332a; border-radius:8px; padding:14px; overflow-x:auto; max-width:100%; }
+    pre code { background:transparent; padding:0; color:#f0f8f3; white-space:pre; }
+    summary { -webkit-tap-highlight-color:#e7f0e8; }
+    summary:hover { background:#f3f8f4; }
+    footer { padding:0 0 24px; color:var(--muted); font-size:.88rem; }
+    @media (max-width:880px) {
+      .wrap { width:calc(100% - 36px); }
+      .side { max-height:none; overflow:visible; padding:0 0 8px; }
+      .toc-label { margin-left:0; }
+      .side nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:3px 11px; }
+      .side nav a { min-height:42px; display:flex; align-items:center; border-bottom:1px solid var(--line); border-radius:0; }
+      .tools button, .job-nav a, .job-nav button { min-height:42px; }
+      .hero { padding:37px 0 33px; }
+    }
+    @media (max-width:520px) {
+      .wrap { width:calc(100% - 24px); }
+      .hero .wrap, .side { padding-inline:4px; }
+      main > section { padding:18px 15px; }
+      h2 { font-size:1.45rem; }
+      h3 { font-size:1.12rem; }
+      .annotation summary, .role-question summary, .job-item summary { min-height:44px; }
+      .job-item summary, .role-question summary { padding-left:10px; }
+      .job-item-body, .question-body, .annotation-body { padding-inline:10px; }
+      .original { padding:13px 12px; }
+      th,td { padding:7px 8px; }
+      .summary-scroll .ref-table th:first-child { width:34%; }
+    }
+    @media print {
+      .quickbar, footer { display:none; }
+      .hero { border:0; }
+      .hero .meta { color:#294f3e; }
+      .sheet-scroll, .summary-scroll, pre { overflow:visible; }
+      .sheet-scroll table { min-width:0; }
+      pre { background:#f4f6f4; }
+      pre code { color:#192823; white-space:pre-wrap; }
+    }
+
+    @media screen and (max-width:600px) {
+      .sheet-scroll .stack-table { min-width:0; }
+      .stack-table, .stack-table tbody, .stack-table tr, .stack-table th, .stack-table td { display:block; }
+      .stack-table thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+      .stack-table tr { margin-bottom:11px; border:1px solid var(--line); border-radius:8px; }
+      .stack-table th[scope="row"] { color:#244b3a; background:#edf4ee; padding:8px 11px; }
+      .stack-table td { padding:8px 11px; }
+      .stack-table td:last-child { border-bottom:0; }
+      .stack-table td::before { display:block; margin-bottom:2px; content:attr(data-label); color:#426358; font-weight:720; font-size:.83rem; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#role">본문으로 이동</a>
+  <div class="quickbar">
+    <div class="wrap">
+      <a href="#contents">목차</a>
+      <a href="#summary">통화 전 요약</a>
+    </div>
+  </div>
+  <header class="hero">
+    <div class="wrap">
+      <p class="role">카카오엔터프라이즈 · Database Engineer</p>
+      <h1>전화인터뷰 준비</h1>
+      <p class="meta">공고 12항목과 프로젝트 9개, MySQL·PostgreSQL 운영 개념과 실전 장애 시나리오.</p>
+    </div>
+  </header>
+  <div class="wrap shell">
+    <aside class="side" id="contents">
+      <h2 class="toc-label">목차</h2>
+      <nav aria-label="면접 준비 목차">
+        <a href="#role">공고 항목별 해설</a>
+        <a href="#summary">프로젝트 한 장 요약</a>
+        <a href="#talk">자기소개와 구두 답변</a>
+        <a href="#replication">복제와 고가용성</a>
+        <a href="#consistency">트랜잭션과 MVCC</a>
+        <a href="#incident">장애 대응과 쓰기 지연</a>
+        <a href="#modeling">관계형 DB와 MongoDB</a>
+        <a href="#operations">백업·이전·DBaaS</a>
+        <a href="#role-questions">직무 질문과 답변</a>
+        <a href="#technical">DB 기술 빠른 복습</a>
+        <a href="#intro">제출 자기소개 분석</a>
+        <a href="#projects">제출 프로젝트 분석</a>
+        <a href="#career">경력과 활동</a>
+        <a href="#practice">통화 전 연습</a>
+      </nav>
+      <div class="tools" aria-label="분석 펼치기와 인쇄">
+        <button type="button" id="expand">문장별 분석 펼치기</button>
+        <button type="button" id="collapse">문장별 분석 접기</button>
+        <button type="button" id="print-sheet">프로젝트 요약 인쇄</button>
+        <button type="button" id="print">전체 인쇄 · PDF 저장</button>
+      </div>
+    </aside>
+    <main>
+      <section id="role" aria-labelledby="role-title">
+        <h2 id="role-title">카카오엔터프라이즈 Database Engineer 공고 해설</h2>
+        <p>카카오클라우드와 계열사의 MySQL·PostgreSQL을 운영하고, 백업·복구·모니터링과 이전을 자동화하며, 관리형 DB 기능을 기획·검증하고 운영하는 직무다. 아래는 공고의 항목을 공개 제품 문서와 제출한 경력에 연결한 정리다. <a href="https://careers.kakaoenterprise.com/ko/o/242480">카카오엔터프라이즈 채용공고</a> · <a href="https://docs.kakaocloud.com/service/data-store/mysql/mysql-main">카카오클라우드 MySQL</a> · <a href="https://docs.kakaocloud.com/service/data-store/postgresql">카카오클라우드 PostgreSQL</a></p>
+        <div class="job-nav">
+          <a href="#role-duties">담당 업무 6개</a>
+          <a href="#role-foundations">필수 이해 1개</a>
+          <a href="#role-preferences">우대사항 5개</a>
+          <button type="button" id="toggle-job-items">공고 12항목 모두 펼치기</button>
+        </div>
+
+          <section class="job-group" id="role-duties" aria-labelledby="role-duties-title">
+            <h3 id="role-duties-title">담당 업무 6개</h3>
+            <p class="intro">운영·복구·고가용성부터 DBaaS와 클라우드 이관까지</p>
+
+              <details class="job-item" id="role-duties-1" open>
+                <summary><span class="job-item-title">MySQL, PostgreSQL 데이터베이스 운영 및 자동화</span>
+                  <span class="job-item-summary">DB 상태를 점검하고, 파라미터 변경·정기 점검 같은 반복 작업을 코드로 수행한다.</span></summary>
+                <div class="job-item-body">
+                  <dl class="answers">
+                    <div><dt>실무 의미</dt><dd>연결 수, 쿼리 응답, 잠금, 스토리지 여유, 백업·복제 상태를 운영 기준과 비교한다. 설정을 변경할 때는 적용 대상, 재시작 필요 여부, 예상 영향, 되돌릴 조건을 정한다. 자동화 결과에는 대상 DB, 이전 상태, 변경 결과, 재실행에 필요한 식별자를 남긴다.</dd></div>
+                    <div><dt>핵심 개념</dt><dd>점검 작업과 변경 작업의 권한·완료 기준을 각각 정한다. 변경 자동화는 현재 상태와 목표 상태를 비교해 필요한 변경을 수행하고 다시 읽어서 검증한다. 실패는 재시도 가능한 일시 오류, 설정·권한 오류, 성공 여부가 애매한 타임아웃으로 구분한다.</dd></div>
+                    <div><dt>꼬리질문 1</dt><dd><strong>DB 100개의 설정을 바꾼다면 어떻게 하겠어요?</strong><p>대상과 현재 설정을 목록화하고, 재시작 및 영향이 적은 그룹부터 적용한다. 소수 인스턴스에서 동작을 확인한 뒤 배치로 확대한다. 연결과 핵심 쿼리, 오류율을 다시 확인하고 중단·롤백 기준을 정한다.</p></dd></div><div><dt>꼬리질문 2</dt><dd><strong>변경 API가 타임아웃됐는데 같은 요청을 바로 보내나요?</strong><p>요청 ID와 DB의 현재 설정을 먼저 조회해 적용 여부를 판정한다. 이미 목표 상태면 완료로 기록한다. 미적용이면 정해진 재시도 정책을 적용하고, 상태가 애매하면 확인 경로를 남긴다.</p></dd></div>
+                    <div><dt>내 경험</dt><dd>Python 백엔드의 상태 전이·멱등 처리, VAETKI의 DEV·RC 배포 자동화를 말한 뒤 DB 설정 변경은 일반 운영 설계로 설명한다.</dd></div>
+                  </dl>
+                  <p class="question-sources"><a href="https://docs.kakaocloud.com/openapi/mysql">카카오클라우드 MySQL API</a> · <a href="https://www.postgresql.org/docs/18/monitoring-stats.html">PostgreSQL 모니터링 통계</a></p>
+                </div>
+              </details>
+              <details class="job-item" id="role-duties-2">
+                <summary><span class="job-item-title">MySQL, PostgreSQL 백업 및 복구</span>
+                  <span class="job-item-summary">백업을 보관하고, 필요할 때 어느 시점까지 되돌릴 수 있는지 실제 복원으로 검증한다.</span></summary>
+                <div class="job-item-body">
+                  <dl class="answers">
+                    <div><dt>실무 의미</dt><dd>백업 일정과 보관 기간을 정하고 백업·변경 로그의 연속성을 확인한다. 장애 때는 영향받은 데이터와 오류가 시작된 시점을 파악한 뒤 복원 대상을 만든다. 복원본에서 스키마, 핵심 데이터, 읽기·쓰기, 앱 연결까지 검증한다.</dd></div>
+                    <div><dt>핵심 개념</dt><dd>논리 백업은 SQL 객체·행을 내보내고 물리 백업은 데이터 파일을 기반으로 한다. PostgreSQL PITR은 기준 물리 백업에 보관된 WAL을 재생한다. 카카오클라우드 MySQL PITR은 자동 백업과 binlog를 사용해 지정한 시점의 신규 인스턴스 그룹을 만든다. RPO는 허용 가능한 데이터 손실 기간, RTO는 허용 복구 시간이다.</dd></div>
+                    <div><dt>꼬리질문 1</dt><dd><strong>10시 05분에 잘못된 삭제가 커밋됐다면 어떻게 복원하나요?</strong><p>영향받은 키와 커밋 시각·시간대를 확인한다. 로그가 보관된 범위에서 직전 시점을 골라 새 DB에 복원한다. 대상 행을 검증하고 10시 05분 이후 정상 쓰기를 보존할 방법을 정한 뒤 필요한 데이터 병합이나 서비스 전환을 진행한다.</p></dd></div><div><dt>꼬리질문 2</dt><dd><strong>어제 백업 성공 기록이 있으면 오늘 오후 시점 복구가 가능한가요?</strong><p>기준 백업 이후 목표 시점까지 WAL이나 binlog가 끊기지 않았는지, 보존 기간과 복원 가능 시점을 확인한다. 실제 복원과 읽기·쓰기 검증에 걸리는 시간도 기록한다.</p></dd></div>
+                    <div><dt>내 경험</dt><dd>지원서의 DMS·RDS PoC는 이전 검증 경험으로 설명한다. 백업 복구의 원리나 학습 실습은 해당 환경을 밝혀 설명한다.</dd></div>
+                  </dl>
+                  <p class="question-sources"><a href="https://docs.kakaocloud.com/service/data-store/mysql/how-to-guides/mysql-point-in-time-recovery">카카오클라우드 MySQL 시점 복원</a> · <a href="https://www.postgresql.org/docs/18/continuous-archiving.html">PostgreSQL 연속 아카이빙·시점 복구</a></p>
+                </div>
+              </details>
+              <details class="job-item" id="role-duties-3">
+                <summary><span class="job-item-title">MySQL, PostgreSQL 모니터링 및 H.A 구성</span>
+                  <span class="job-item-summary">장애를 탐지하고 원인을 좁힌 뒤, 준비된 복제본으로 서비스를 전환할 조건을 정한다.</span></summary>
+                <div class="job-item-body">
+                  <dl class="answers">
+                    <div><dt>실무 의미</dt><dd>응답 지연, 오류, 연결 수, 대기 이벤트, I/O, 디스크 여유를 영향 시각과 대조한다. HA 구성에서는 primary·standby의 건강 상태와 복제 위치를 보고 승격과 연결 전환 절차를 관리한다. 전환 이후에는 재연결, 새 primary 쓰기와 복제 재구성을 확인한다.</dd></div>
+                    <div><dt>핵심 개념</dt><dd>복제의 전송·수신·적용은 다른 지점이다. 비동기 복제에서는 마지막 커밋이 후보에 없을 수 있다. 동기 복제에서는 어느 단계의 응답을 기다리는지에 따라 손실 범위와 쓰기 지연이 달라진다. 장애 전환 때 이전 primary의 쓰기를 막아 두 곳에서 쓰기가 진행되는 상태를 피한다.</dd></div>
+                    <div><dt>꼬리질문 1</dt><dd><strong>CPU는 낮은데 API 응답이 느리면 어느 지표를 보나요?</strong><p>앱의 커넥션 풀 대기와 DB 실행을 나누고, DB 락 대기·I/O·네트워크를 같은 시간대에서 본다. PostgreSQL은 pg_stat_activity와 pg_blocking_pids, MySQL은 Performance Schema로 대기 관계를 확인할 수 있다.</p></dd></div><div><dt>꼬리질문 2</dt><dd><strong>Standby가 10초 뒤처졌다면 바로 승격할 수 있나요?</strong><p>지연 수치와 함께 실제 적용한 로그 위치, 장애 상황, 허용 데이터 손실을 확인한다. 승격을 결정하면 이전 쓰기 경로를 차단하고 대상 전환 후 읽기·쓰기를 검증한다. 10초는 연습 예시다.</p></dd></div>
+                    <div><dt>내 경험</dt><dd>OpenTelemetry에서 맡은 요청 추적·로그·메트릭 연결을 먼저 말한다. DB 엔진 모니터링과 HA는 제공 지표를 이용한 진단 원리로 설명한다.</dd></div>
+                  </dl>
+                  <p class="question-sources"><a href="https://docs.kakaocloud.com/service/management/monitoring/monitoring-metric">카카오클라우드 모니터링 지표</a> · <a href="https://docs.kakaocloud.com/service/data-store/mysql/how-to-guides/mysql-instance-failover">카카오클라우드 MySQL Failover</a> · <a href="https://www.postgresql.org/docs/18/warm-standby.html">PostgreSQL 대기 서버와 복제</a></p>
+                </div>
+              </details>
+              <details class="job-item" id="role-duties-4">
+                <summary><span class="job-item-title">DBaaS (Database As A Service) 서비스 기획 및 테스트</span>
+                  <span class="job-item-summary">DB 생성·백업·복원 같은 기능의 입력, 상태, 사용자에게 보일 성공 기준을 정하고 검증한다.</span></summary>
+                <div class="job-item-body">
+                  <dl class="answers">
+                    <div><dt>실무 의미</dt><dd>예를 들어 사용자가 특정 시점으로 복원을 요청했을 때 입력 가능한 시각과 권한, 새 리소스 생성, 진행 상태, 실패 응답을 정의한다. 기능을 테스트할 때 정상 복원뿐 아니라 범위를 벗어난 시각, 권한 부족, 요청 중복, 진행 중 충돌을 포함한다.</dd></div>
+                    <div><dt>핵심 개념</dt><dd>기획은 기능을 어떤 계약으로 제공할지 정하는 일이다. 테스트는 API 상태, DB 엔진의 준비, 네트워크·인증, 핵심 쿼리와 데이터 일치까지 단계별로 확인한다. 호출자의 성공 응답과 비동기 작업의 최종 성공을 구분한다.</dd></div>
+                    <div><dt>꼬리질문 1</dt><dd><strong>시점 복원 기능이 완료됐다는 기준을 어떻게 정하겠어요?</strong><p>복원 작업이 성공 상태로 끝나고 새 엔드포인트에 연결되며, 목표 시점의 테스트 행과 제약조건이 맞고 읽기·쓰기가 됐을 때 완료로 검증한다. 복원 진행률과 오류를 사용자가 확인할 수 있게 한다.</p></dd></div><div><dt>꼬리질문 2</dt><dd><strong>어떤 실패 케이스부터 추가할 건가요?</strong><p>복구 범위 밖 시각, 권한 없는 요청, 같은 요청 재전달, 저장 공간 부족이나 워커 중단을 넣는다. 각각 리소스가 중복 생성되는지, 재조회가 가능한지, 실패 원인이 남는지 확인한다.</p></dd></div>
+                    <div><dt>내 경험</dt><dd>Agent PoC의 API 계약 대조, 상태 표시, 마지막 이벤트 누락 후 최종 조회를 테스트 가능한 제품 기능으로 설계한 사례로 연결한다.</dd></div>
+                  </dl>
+                  <p class="question-sources"><a href="https://docs.kakaocloud.com/service/data-store/mysql/how-to-guides/mysql-point-in-time-recovery">카카오클라우드 MySQL 시점 복원</a> · <a href="https://docs.kakaocloud.com/openapi/mysql">카카오클라우드 MySQL API</a></p>
+                </div>
+              </details>
+              <details class="job-item" id="role-duties-5">
+                <summary><span class="job-item-title">DBaaS (Database As A Service) 개발 지원 및 운영</span>
+                  <span class="job-item-summary">기능 뒤의 비동기 작업과 실제 DB 상태를 맞추고, 오류를 재현해 개발팀과 해결한다.</span></summary>
+                <div class="job-item-body">
+                  <dl class="answers">
+                    <div><dt>실무 의미</dt><dd>콘솔이나 API에서 받은 변경 요청을 실제 DB 인스턴스에 반영하는 과정에서 작업 이력, 엔진 상태, 네트워크와 접근 권한을 확인한다. 장애 문의가 오면 API 요청 ID, 작업 상태와 엔진 로그를 연결하고 재현 조건을 정리해 수정과 재검증을 지원한다.</dd></div>
+                    <div><dt>핵심 개념</dt><dd>요청·작업 상태를 관리하는 제어 영역과 SQL 연결을 처리하는 DB 실행 영역은 서로 다른 상태를 가질 수 있다. 비동기 작업에는 작업 ID, 상태 전이, 멱등 키, 시간 제한, 재시도와 실패 처리가 필요하다. 성공 이벤트를 놓쳤을 때 현재 상태를 다시 확인할 경로도 둔다.</dd></div>
+                    <div><dt>꼬리질문 1</dt><dd><strong>복원 API는 성공인데 고객이 DB에 연결하지 못한다면?</strong><p>작업 성공의 의미를 확인하고 엔진 준비 상태 → 엔드포인트와 DNS → VPC 접근 → 인증·권한 순으로 점검한다. 요청 ID로 API와 작업 로그를 묶고 실제 접속과 애플리케이션 쿼리까지 검증한다.</p></dd></div><div><dt>꼬리질문 2</dt><dd><strong>같은 키로 요청이 다시 왔는데 파라미터가 다르면요?</strong><p>기존 요청의 키와 입력을 함께 대조한다. 같은 입력은 기존 작업을 조회하고, 입력이 달라 충돌하면 API 계약에 맞는 오류로 응답해 새 작업을 임의로 만들지 않는다.</p></dd></div>
+                    <div><dt>내 경험</dt><dd>Agent PoC의 작업 상태·재시도·Outbox·최종 결과 조회, VAETKI의 비동기 작업과 실패 처리 경험을 말하고 DBaaS에 적용할 방식을 설명한다.</dd></div>
+                  </dl>
+                  <p class="question-sources"><a href="https://docs.kakaocloud.com/service/data-store/mysql/mysql-main">카카오클라우드 MySQL 주요 개념</a> · <a href="https://docs.kakaocloud.com/openapi/mysql">카카오클라우드 MySQL API</a></p>
+                </div>
+              </details>
+              <details class="job-item" id="role-duties-6">
+                <summary><span class="job-item-title">계열사 데이터베이스 운영 및 카카오클라우드 이전 지원</span>
+                  <span class="job-item-summary">기존 DB를 이해하고, 초기 복사와 변경분을 맞춰 데이터 누락 없이 전환한다.</span></summary>
+                <div class="job-item-body">
+                  <dl class="answers">
+                    <div><dt>실무 의미</dt><dd>원본 엔진·버전·용량과 변경량을 파악한다. 네트워크, 스키마·타입·정렬 규칙·권한, 대상의 제약을 비교하고 초기 적재 뒤 CDC가 어디부터 이어질지 정한다. 전환 직전에는 지연·오류를 확인하고 같은 범위의 데이터와 앱 동작을 검증한다.</dd></div>
+                    <div><dt>핵심 개념</dt><dd>CDC는 원본 변경 로그에서 변경 데이터를 가져오는 방식이다. 비교는 같은 시점 또는 변경 위치를 기준으로 수행한다. 건수, PK 범위별 값과 업무 합계, 샘플·체크섬을 사용할 수 있고, 시간대와 자료형 차이가 있는 테이블은 별도로 확인한다.</dd></div>
+                    <div><dt>꼬리질문 1</dt><dd><strong>원본과 대상의 행 수가 같으면 전환해도 되나요?</strong><p>행 수와 함께 핵심 컬럼 값, 합계, 제약과 권한, 지연과 오류를 확인한다. 특히 삭제·수정이 반영됐는지, 타입·정밀도·시간대가 바뀌지 않았는지 검증한다. 전환 성공 기준은 작업 전에 합의한다.</p></dd></div><div><dt>꼬리질문 2</dt><dd><strong>이미 새 DB에 쓰기가 시작됐는데 롤백해야 한다면요?</strong><p>새 대상의 변경 범위와 원본을 비교한다. 역방향 동기화나 변경분 보존·병합 계획을 준비하고, 이어서 어느 DB가 쓰기를 받을지 한 경로로 되돌린다.</p></dd></div>
+                    <div><dt>내 경험</dt><dd>LG CNS 인턴 때의 AWS DMS·RDS 이전과 복제·정합성·모니터링 검증을 말한다. 당시 검증값을 묻는 경우 본인 기록을 바탕으로 답하고, 전환·롤백 계획은 제안으로 표현한다.</dd></div>
+                  </dl>
+                  <p class="question-sources"><a href="https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Validating.html">AWS DMS 데이터 검증</a></p>
+                </div>
+              </details>
+          </section>
+          <section class="job-group" id="role-foundations" aria-labelledby="role-foundations-title">
+            <h3 id="role-foundations-title">필수 이해 1개</h3>
+            <p class="intro">Linux와 관계형 DB의 동작 원리</p>
+
+              <details class="job-item" id="role-foundations-1">
+                <summary><span class="job-item-title">Linux 환경과 RDBMS 동작 원리(트랜잭션, Replication 등)에 대한 기본 이해</span>
+                  <span class="job-item-summary">서버 자원과 DB 내부 동작을 연결해 느린 이유, 보이는 데이터, 복제 위치를 설명한다.</span></summary>
+                <div class="job-item-body">
+                  <dl class="answers">
+                    <div><dt>실무 의미</dt><dd>Linux에서는 프로세스·연결, 메모리, 파일시스템과 디스크 I/O를 본다. df -h / df -i는 용량·inode, iostat는 장치 지연과 부하, ss는 연결 상태의 실마리를 준다. 관리형 환경에서는 제공되는 메트릭·로그·통계 뷰로 대응되는 정보를 확인한다.</dd></div>
+                    <div><dt>핵심 개념</dt><dd>트랜잭션은 함께 커밋하거나 롤백하는 작업 범위다. MVCC와 격리 수준은 조회가 어느 버전을 보는지 정하고, 잠금은 경합하는 변경을 제어한다. 복제에서는 변경을 전송·수신·적용하며, 읽기 복제본은 적용 시점에 따라 이전 상태를 반환할 수 있다.</dd></div>
+                    <div><dt>꼬리질문 1</dt><dd><strong>두 세션이 같은 데이터를 읽는데 값이 왜 다를 수 있나요?</strong><p>커밋된 변경의 시각과 각 조회의 스냅샷 시점을 비교한다. PostgreSQL 기본 READ COMMITTED와 MySQL InnoDB 기본 REPEATABLE READ의 일반 SELECT를 먼저 구분하고 잠금 읽기의 의미를 덧붙인다.</p></dd></div><div><dt>꼬리질문 2</dt><dd><strong>서버 디스크가 빠르게 차면 어디부터 확인하나요?</strong><p>파일시스템 여유와 inode를 확인하고 데이터·인덱스, 임시 파일, WAL 또는 binlog 중 어느 항목이 증가했는지 좁힌다. 로그가 의심되면 아카이빙 실패, 복제 지연과 로그 보관 정책을 함께 본다.</p></dd></div>
+                    <div><dt>내 경험</dt><dd>Finder의 PostgreSQL 행 잠금과 버전 검사, OpenTelemetry 관측을 사례로 든다. Linux 진단은 사용해 본 명령과 현재 확인 가능한 환경을 기준으로 말한다.</dd></div>
+                  </dl>
+                  <p class="question-sources"><a href="https://www.postgresql.org/docs/18/transaction-iso.html">PostgreSQL 트랜잭션 격리</a> · <a href="https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html">MySQL InnoDB 트랜잭션 격리</a> · <a href="https://www.postgresql.org/docs/18/monitoring-stats.html">PostgreSQL 모니터링 통계</a></p>
+                </div>
+              </details>
+          </section>
+          <section class="job-group" id="role-preferences" aria-labelledby="role-preferences-title">
+            <h3 id="role-preferences-title">우대사항 5개</h3>
+            <p class="intro">경험의 의미와 제출 자료에서 연결할 근거</p>
+
+              <details class="job-item" id="role-preferences-1">
+                <summary><span class="job-item-title">MySQL, PostgreSQL 운영 경력이 2년 이상인 분</span>
+                  <span class="job-item-summary">서비스 DB를 반복해서 점검·변경하고, 사고나 복원 결과를 확인해 본 경험을 말한다.</span></summary>
+                <div class="job-item-body">
+                  <dl class="answers">
+                    <div><dt>실무 의미</dt><dd>면접에서는 엔진과 운영 환경, 기간, 실제 권한, 본인이 맡은 변경과 검증 사례를 묶어 설명할 수 있다. 예를 들어 변경 전 위험을 평가하고, 점검 시간에 적용하고, 지표로 결과를 확인한 경험이다. 같은 기간에 여러 일을 했으면 그 수행 기간과 범위를 그대로 답한다.</dd></div>
+                    <div><dt>핵심 개념</dt><dd>DB를 사용하는 서비스 개발, DB 엔진 운영, 운영 자동화 PoC에는 각각 확인할 결과가 있다. 서비스 변경의 정합성이나 실패 복구를 설계한 경력은 본인이 책임졌던 트랜잭션 경계와 재현 결과로 설명한다.</dd></div>
+                    <div><dt>꼬리질문 1</dt><dd><strong>MySQL이나 PostgreSQL을 어떤 환경에서 얼마나 운영했나요?</strong><p>엔진별로 사용 기간과 역할을 먼저 말한다. NC AI의 PostgreSQL은 애플리케이션 상태 변경과 동시성 구현, LG CNS는 관리형 DB 이전의 인턴 PoC라고 확인된 범위를 밝힌다.</p></dd></div><div><dt>꼬리질문 2</dt><dd><strong>그 경험에서 운영 직무에 바로 가져올 수 있는 것은요?</strong><p>상태가 어디에 저장되고 실패 시 실제 반영 여부를 어떻게 검증하는지 정리한 방식을 말한다. 이를 운영 자동화의 결과 검사와 재실행에 적용하는 예를 든다.</p></dd></div>
+                    <div><dt>내 경험</dt><dd>지원서의 총 근무 기간과 DB 엔진 운영 기간은 별도 질문이다. Finder와 Agent PoC에서 직접 구현한 내용을 근거로 준비한다.</dd></div>
+                  </dl>
+                  <p class="question-sources"><a href="https://www.postgresql.org/docs/18/monitoring-stats.html">PostgreSQL 모니터링 통계</a></p>
+                </div>
+              </details>
+              <details class="job-item" id="role-preferences-2">
+                <summary><span class="job-item-title">Cloud Database에 대한 경험이 있는 분</span>
+                  <span class="job-item-summary">관리형 DB의 네트워크·권한·백업·모니터링·이전 설정을 직접 다뤄 본 경험이다.</span></summary>
+                <div class="job-item-body">
+                  <dl class="answers">
+                    <div><dt>실무 의미</dt><dd>사설 네트워크에서 앱과 DB가 연결되는 경로, 엔드포인트와 접근 제한, DB 계정 권한을 구성한다. 관리형 백업과 파라미터 변경, 모니터링을 서비스의 지원 범위에 맞추고 이관하는 경우 엔진 버전과 설정 차이도 확인한다.</dd></div>
+                    <div><dt>핵심 개념</dt><dd>클라우드 플랫폼이 인스턴스 관리를 제공해도 사용자가 설계할 부분이 남는다. 스키마·쿼리, 접근 권한, 복원 정책, 앱 연결과 전환 검증이 예다. 접속 오류는 DNS·네트워크, 포트, TLS, 인증·권한으로 나눠 확인한다.</dd></div>
+                    <div><dt>꼬리질문 1</dt><dd><strong>관리형 DB 접속에 실패하면 어떻게 진단하나요?</strong><p>엔드포인트와 포트를 확인하고 앱이 속한 네트워크에서 해당 주소에 도달하는지 본다. 연결이 열리면 TLS와 계정을 확인하고, 마지막에 대상 DB·스키마에 필요한 권한을 검사한다.</p></dd></div><div><dt>꼬리질문 2</dt><dd><strong>직접 회사에서 써본 클라우드 DB는 무엇인가요?</strong><p>LG CNS 모의업무에서 AWS DMS·RDS를 활용한 데이터 이전과 모니터링 검증을 이야기한다. Terraform은 당시 구성한 인프라 자동화 범위, 카카오클라우드는 공개 문서로 파악한 범위로 연결한다.</p></dd></div>
+                    <div><dt>내 경험</dt><dd>LG CNS의 AWS DMS·RDS PoC와 Terraform이 주된 근거다. Rendi의 GCP 배포는 컨테이너·인프라 경험으로 연결할 수 있다.</dd></div>
+                  </dl>
+                  <p class="question-sources"><a href="https://docs.kakaocloud.com/service/data-store/mysql/mysql-main">카카오클라우드 MySQL 주요 개념</a> · <a href="https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Validating.html">AWS DMS 데이터 검증</a></p>
+                </div>
+              </details>
+              <details class="job-item" id="role-preferences-3">
+                <summary><span class="job-item-title">Container에 대한 경험이 있는 분</span>
+                  <span class="job-item-summary">이미지와 배포 구성, 환경 설정, 상태를 가진 워크로드의 운영 차이를 설명한다.</span></summary>
+                <div class="job-item-body">
+                  <dl class="answers">
+                    <div><dt>실무 의미</dt><dd>서비스에 필요한 런타임과 설정을 이미지 및 배포 명세로 관리한다. 배포 중에는 컨테이너 기동, 서비스를 받을 준비, 종료 처리를 확인한다. DB처럼 상태가 중요한 워크로드에서는 볼륨 안정성, 재시작 뒤 데이터 지속, 복구·복제를 함께 본다.</dd></div>
+                    <div><dt>핵심 개념</dt><dd>Kubernetes에서 readiness는 요청을 받을 준비 여부, liveness는 재시작 판단, startup은 초기화가 끝날 때까지의 검사 기준이다. StatefulSet은 안정적인 식별과 저장소 연결을 제공한다. 승격과 복제 상태는 DB의 동작에 맞춰 설계한다.</dd></div>
+                    <div><dt>꼬리질문 1</dt><dd><strong>컨테이너는 떠 있는데 DB를 사용할 수 없다면요?</strong><p>초기화 또는 복구 중인지, readiness가 통과했는지, 포트·DNS·인증이 맞는지 확인한다. 지연 초기화 중이라면 startup과 readiness의 기준을 보고, DB가 받을 수 있는 요청 종류도 확인한다.</p></dd></div><div><dt>꼬리질문 2</dt><dd><strong>Docker나 Kubernetes에서 직접 무엇을 다뤘나요?</strong><p>Rendi의 Docker Compose 기반 백엔드·AI 서버 GCP 배포와 VAETKI의 Jenkins·Helm·Argo CD 기반 DEV·RC 배포 작업에서 본인이 맡은 구성을 답한다.</p></dd></div>
+                    <div><dt>내 경험</dt><dd>Docker Compose, Helm, Argo CD는 제출 자료로 확인된다. DB StatefulSet의 운용 방식은 개념과 설계로 설명한다.</dd></div>
+                  </dl>
+                  <p class="question-sources"><a href="https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/">Kubernetes StatefulSet</a> · <a href="https://kubernetes.io/docs/concepts/workloads/pods/probes/">Kubernetes probes</a></p>
+                </div>
+              </details>
+              <details class="job-item" id="role-preferences-4">
+                <summary><span class="job-item-title">다양한 환경의 고가용성 아키텍처 경험이 있는 분</span>
+                  <span class="job-item-summary">장애 범위에 따라 복제 위치, 승인 방식, 전환과 이전 primary 격리 절차를 설계한다.</span></summary>
+                <div class="job-item-body">
+                  <dl class="answers">
+                    <div><dt>실무 의미</dt><dd>하나의 서버, 하나의 가용 영역, 여러 지역 중 어떤 장애를 견딜지 먼저 정한다. 두 AZ나 리전 사이의 네트워크 지연과 분리 가능성, 목표 RPO·RTO를 보고 복제 방식과 전환 조건을 정한다. 장애 훈련에서는 소요 시간, 최종 복제 위치와 앱 재연결 결과를 확인한다.</dd></div>
+                    <div><dt>핵심 개념</dt><dd>동기 복제는 쓰기가 복제본의 설정된 응답을 기다려 지연이 늘 수 있다. 비동기 복제에서는 마지막 커밋 일부가 새 primary에서 누락될 수 있다. 두 곳에서 동시에 primary로 쓰지 않도록 이전 쓰기 경로를 격리하고, 복구된 노드를 다시 동기화한다.</dd></div>
+                    <div><dt>꼬리질문 1</dt><dd><strong>다중 AZ와 다중 리전을 언제 고려하나요?</strong><p>요구되는 장애 범위를 먼저 구분한다. AZ 단위의 예를 들고, 지역 장애까지 고려하면 리전 간 거리·지연, 비동기 손실 범위와 복구 절차까지 설명한다.</p></dd></div><div><dt>꼬리질문 2</dt><dd><strong>장애 전환은 무엇으로 성공했다고 확인할까요?</strong><p>승격 인스턴스의 데이터 위치와 새 연결 경로를 확인하고, 애플리케이션의 쓰기·읽기와 이전 primary의 쓰기 차단을 직접 검증한다. 이후 복제 토폴로지를 다시 건강한 상태로 맞춘다.</p></dd></div>
+                    <div><dt>내 경험</dt><dd>장애 전환을 직접 담당한 사례를 묻는 경우 실제 경험을 기준으로 답한다. LG CNS 이관 PoC의 복제 확인과 HA 설계·운영에 관한 기술 이해는 각각의 근거를 밝힌다.</dd></div>
+                  </dl>
+                  <p class="question-sources"><a href="https://docs.kakaocloud.com/service/data-store/mysql/how-to-guides/mysql-instance-failover">카카오클라우드 MySQL Failover</a> · <a href="https://www.postgresql.org/docs/18/warm-standby.html">PostgreSQL 대기 서버와 복제</a></p>
+                </div>
+              </details>
+              <details class="job-item" id="role-preferences-5">
+                <summary><span class="job-item-title">대용량 DBMS 운영 경험이 있는 분</span>
+                  <span class="job-item-summary">데이터 크기와 부하, I/O·락·복제 영향까지 측정해 작업을 나누고 검증한다.</span></summary>
+                <div class="job-item-body">
+                  <dl class="answers">
+                    <div><dt>실무 의미</dt><dd>운영에서 데이터 크기는 용량과 행 수 외에도 트래픽, 피크 동시성, 읽기·쓰기 비율, 페이지 I/O, 증가량과 연결된다. 대량 갱신이나 인덱스·스키마 변경을 할 때는 서비스 쿼리와 복제본의 부하를 보며 작업 단위와 속도를 조절한다.</dd></div>
+                    <div><dt>핵심 개념</dt><dd>전체를 한 트랜잭션으로 바꾸면 잠금 유지, WAL·binlog 생성, 복제 지연, 실패 후 재처리 범위가 커질 수 있다. PK 범위 등의 기준으로 배치를 나누고 진행 위치와 재시도 설계, 변경 전후의 성능·정합성 확인을 둔다.</dd></div>
+                    <div><dt>꼬리질문 1</dt><dd><strong>큰 테이블의 데이터를 일괄 갱신해야 한다면요?</strong><p>대표 범위에서 쿼리 계획과 부하를 먼저 확인한다. PK 범위로 작은 트랜잭션을 실행하고 쿼리 지연·복제 지연·디스크 사용을 보며 속도를 조절한다. 배치 시작 위치와 성공 범위를 기록한다.</p></dd></div><div><dt>꼬리질문 2</dt><dd><strong>어느 정도 규모의 DB를 운영해 봤나요?</strong><p>실제로 측정한 데이터 크기·행 수·부하와 책임 범위를 답한다. 수치가 확인되는 자료가 없으면 직접 한 작업과 검증 기준으로 설명한다.</p></dd></div>
+                    <div><dt>내 경험</dt><dd>제출 자료에서 이전과 상태 처리의 담당 범위를 구체화한다. 실습에서 본 실행 계획은 실습 환경과 조건을 밝혀 말한다.</dd></div>
+                  </dl>
+                  <p class="question-sources"><a href="https://www.postgresql.org/docs/18/monitoring-stats.html">PostgreSQL 모니터링 통계</a> · <a href="https://www.postgresql.org/docs/18/using-explain.html">PostgreSQL 실행 계획</a></p>
+                </div>
+              </details>
+          </section>
+      </section>
+      <section id="summary" aria-labelledby="summary-title">
+        <h2 id="summary-title">통화 전에 펼쳐둘 한 장</h2>
+        <p>Database Engineering팀과 주요 경력, 기술 경험, 담당 업무를 이야기한다. 답변은 <strong>직접 맡은 역할 → 설계 판단 → 확인한 결과</strong>를 30~60초로 먼저 말한다.</p>
+        <div class="summary-scroll" role="region" aria-label="프로젝트 요약" tabindex="0"><table class="ref-table" aria-label="제출 프로젝트와 내 담당 범위">
+          <thead><tr><th scope="col">제출 프로젝트</th><th scope="col">담당한 일과 통화에서 짚을 기술</th></tr></thead>
+          <tbody><tr><th scope="row"><a href="#agent">온톨로지 Agent PoC</a><span class="sheet-org">NC AI · 자소서</span></th><td>API·권한·작업 처리, 영속 상태와 적용 이력, Outbox·재개·최종 상태 조회. PostgreSQL·DBOS·OpenTelemetry.</td></tr><tr><th scope="row"><a href="#banner">VAETKI Commerce 배너</a><span class="sheet-org">NC AI · 자소서</span></th><td>MongoDB 시안 잠금·버전 갱신, Redis·Celery 작업 분리. 썸네일 실패 시 기존 참조 보존, 크레딧 상태와 DEV·RC 배포.</td></tr><tr><th scope="row"><a href="#migration">DB 이전·인프라 자동화</a><span class="sheet-org">LG CNS · 자소서</span></th><td>인턴 PoC에서 AWS DMS·RDS 이전, 복제·정합성·모니터링 검증. Terraform 인프라 자동화.</td></tr><tr><th scope="row"><a href="#talk">Dainos Finder</a><span class="sheet-org">NC AI · 포트폴리오</span></th><td>계약 검토 웹·API. PostgreSQL 행 잠금과 실행·판정 입력 버전 검사. 합성 문서·고정 Agent 응답으로 R0 검증.</td></tr><tr><th scope="row">Dainos Wiki · LLM Wiki<span class="sheet-org">NC AI · 포트폴리오</span></th><td>원문·변경 이력 보존, inbox·손상 큐 복구와 SHA-256·인용 검증. SQLite FTS5·BM25는 재생성 가능한 검색 투영.</td></tr><tr><th scope="row">AGP Note<span class="sheet-org">NC AI · 사내 사이드 프로젝트</span></th><td>Tauri·Rust 앱 단독 개발. SQLite 회의 기록, 요약 검토·게시, Windows 설치·업데이트와 복구 경로.</td></tr><tr><th scope="row">NE:XT Rendi<span class="sheet-org">GDGoC KU · 자소서 수상</span></th><td>FastAPI·WebSocket 음성 백엔드, Azure 스트리밍 STT·AI 응답 연동, Docker Compose·GCP 배포. 팀 금상.</td></tr><tr><th scope="row">호랑이사진관<span class="sheet-org">GDGoC KU · 포트폴리오</span></th><td>NestJS Gateway·RabbitMQ로 생성 요청 분리. Firestore의 요청·응답·오류와 Cloud Storage 이미지 저장 연동.</td></tr><tr><th scope="row">GDG KU Website<span class="sheet-org">GDGoC KU · 자소서 활동</span></th><td>React·FastAPI 풀스택, 회원·일정·운영진 권한과 데이터 관리 연결. MongoDB·PostgreSQL 사용.</td></tr></tbody>
+        </table></div>
+        <p><strong>활동 질문</strong>은 GDG 운영진·AI 세미나·AWS/GCP 워크숍, 삼성SDS 알고리즘 특강에서 실제로 한 일로 이어간다. <a href="#career">제출 활동 원문과 답변 요지</a></p>
+        <p class="scope">회사 프로젝트, 인턴 PoC, 학습 실습의 환경을 답변에 밝히고, 규모나 지표는 실제 기억과 자료로 확인한 값으로 설명한다.</p>
+      </section>
+      <section id="talk" aria-labelledby="talk-title">
+        <h2 id="talk-title">실제 통화에서 말할 답변</h2>
+        <h3>자기소개 · 약 45초</h3>
+        <blockquote><p>안녕하세요, 이정재입니다. NC AI에서 Python 백엔드를 개발하며 오래 걸리는 작업의 상태와 복구를 다뤘습니다. 온톨로지 기반 에이전트 PoC에서는 작업 진행 상태를 저장하고, 중단 후 다시 시작하거나 알림이 누락됐을 때도 최종 결과를 조회할 수 있게 했습니다. LG CNS 인턴 때는 AWS DMS와 RDS를 이용한 데이터베이스 이전 PoC에서 복제와 데이터 정합성, 모니터링 구성을 검증했습니다. 이런 경험을 바탕으로 카카오클라우드의 DB 운영과 복구 절차를 검증하고 자동화하는 일에 기여하고 싶어 지원했습니다.</p></blockquote>
+        <h3>PostgreSQL에서 직접 한 일</h3>
+        <p>Finder에서는 사용자가 계약 내용을 수정한 뒤 이전 입력을 사용한 Agent 결과가 늦게 도착할 수 있었다. 웹과 FastAPI의 담당 범위에서 상태 변경 시 행 잠금 안에서 검토 단계와 버전을 확인했다. 사용자의 편집은 실행 버전, Agent 결과는 판정 입력 버전을 검사했다. 설명할 때는 “입력 7로 실행 → 사용자가 입력 8로 변경 → 입력 7의 결과 도착 → 저장 시 버전 불일치” 순서로 말한다. 7과 8은 설명용이다.</p>
+        <p>제출 포트폴리오의 검증 범위는 R0 웹·API와 합성 문서·고정 Agent 응답으로 한 회귀 검증이다. Agent 자체는 팀의 별도 담당이었다. <a href="#summary">제출 포트폴리오의 Finder 기록</a></p>
+        <h3>운영 경험을 질문받았을 때</h3>
+        <p>NC AI에서는 PostgreSQL·MongoDB를 사용하는 애플리케이션에서 상태 변경과 동시성을 다뤘다. LG CNS에서는 AWS DMS·RDS로 이전을 검증하는 인턴 PoC를 수행했다. DB 운영의 일반 원리는 어떤 상태를 관측하고 어떤 결과로 복구를 검증할지로 연결한다.</p>
+      </section>
+      <section id="replication" aria-labelledby="replication-title">
+        <h2 id="replication-title">복제와 고가용성</h2>
+        <p class="lead">Primary의 변경을 복제본에 미리 전달하고, 장애가 나면 안전한 복제본으로 쓰기 권한과 클라이언트 연결을 넘긴다. 복제 위치와 전환 뒤의 앱 동작까지 확인해야 가용성을 설명할 수 있다.</p>
+
+        <h3>복제 로그가 복제본에 도착하는 과정</h3>
+        <ol class="steps">
+          <li><strong>생성</strong> · Primary가 트랜잭션 변경을 로그에 기록한다. PostgreSQL 물리 스트리밍 복제는 WAL을 전송하고, MySQL의 일반적인 소스·레플리카 복제는 binlog 이벤트를 전달한다.</li>
+          <li><strong>전송과 기록</strong> · 복제본이 받은 변경을 기록한다. MySQL 복제본은 받은 이벤트를 relay log에 남긴다. PostgreSQL에서는 전송·쓰기·플러시·재생 위치를 각각 확인할 수 있다.</li>
+          <li><strong>적용</strong> · 복제본이 변경을 재생해 조회에 반영한다. 로그를 받아 저장한 시점과 쿼리에 보이는 시점에는 간격이 생길 수 있다.</li>
+        </ol>
+
+        <div class="sheet-scroll" role="region" aria-label="복제 방식 비교" tabindex="0">
+          <table class="stack-table" role="table">
+            <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">방식</th><th scope="col" role="columnheader">커밋 성공을 언제 응답하나</th><th scope="col" role="columnheader">실무에서 확인할 점</th></tr></thead>
+            <tbody role="rowgroup">
+              <tr role="row"><th scope="row" role="rowheader">비동기</th><td role="cell" data-label="커밋 성공 조건">Primary의 커밋 조건을 충족하면 복제본 확인을 기다리지 않고 응답한다.</td><td role="cell" data-label="운영에서 확인할 점">Primary 장애 시 승격한 복제본에 최근 커밋이 없을 수 있다. 읽기 복제본은 오래된 값을 보여줄 수 있다.</td></tr>
+              <tr role="row"><th scope="row" role="rowheader">PostgreSQL 동기</th><td role="cell" data-label="커밋 성공 조건">동기 Standby를 지정한 환경에서 설정된 확인을 기다린다. <code>on</code>은 지정된 동기 Standby의 WAL 플러시, <code>remote_apply</code>는 재생도 기다린다.</td><td role="cell" data-label="운영에서 확인할 점">같은 쓰기의 응답 시간이 네트워크 왕복과 Standby에도 의존한다. 필요한 확인을 받을 수 없으면 커밋이 기다릴 수 있다.</td></tr>
+              <tr role="row"><th scope="row" role="rowheader">MySQL 반동기</th><td role="cell" data-label="커밋 성공 조건">설정된 수의 복제본이 이벤트를 받아 relay log에 기록하고 디스크에 플러시했다는 확인을 기다린다.</td><td role="cell" data-label="운영에서 확인할 점">확인 응답과 SQL 적용 완료는 별도 단계다. 대기가 타임아웃되면 소스가 비동기식으로 동작할 수 있으므로 현재 복제 모드를 관측한다.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="question-sources"><a href="https://www.postgresql.org/docs/18/warm-standby.html">PostgreSQL 물리 복제</a> · <a href="https://www.postgresql.org/docs/18/runtime-config-wal.html">PostgreSQL 커밋 설정</a> · <a href="https://dev.mysql.com/doc/refman/8.4/en/replication-semisync.html">MySQL 반동기 복제</a></p>
+
+        <h3>가용성, SLO, SLA, RTO, RPO</h3>
+        <p><strong>가용성</strong>을 서비스 관점에서 보려면 유효한 연결과 쓰기가 성공하는지부터 정의한다. <strong>SLI</strong>는 실제 측정값, <strong>SLO</strong>는 팀의 목표, <strong>SLA</strong>는 적용 범위와 예외·보상 조건을 포함하는 서비스 약정이다. 시간 기준으로 30일 동안 99.99%를 목표로 잡으면 산술상 약 4분 19초의 중단 시간이 남는다. 요청 성공률을 기준으로 삼았다면 같은 숫자를 요청 실패 예산으로 계산한다.</p>
+        <p><strong>RTO</strong>는 장애 발생부터 서비스가 복구될 때까지의 목표 시간이다. <strong>RPO</strong>는 장애 시점에서 얼마나 이전의 데이터까지 복구하면 되는지 정하는 목표다. 예를 들어 단일 AZ 장애에서 쓰기 재개 60초와 성공 응답을 받은 커밋의 유실 0건을 목표로 잡으면, 장애 감지 시간부터 앱 재연결까지 재고 커밋 ID의 보존 여부를 검사한다. 달성 가능성은 장애 범위와 복제 확인·승격 정책을 함께 봐야 한다.</p>
+
+        <h3>전환 과정과 스플릿 브레인 방지</h3>
+        <ol class="steps">
+          <li><strong>감지와 분류</strong> · 앱과 DB, 복제본에서 상태를 확인한다. 네트워크가 분리되면 서버는 살아 있으면서 일부 관측 지점에서만 보이지 않을 수 있다.</li>
+          <li><strong>승격 권한 확보와 펜싱</strong> · 쿼럼이나 리더 임대로 유일한 전환 권한을 확보한다. 기존 Primary의 쓰기가 차단된 상태를 보장한다. 전원을 끄는 STONITH, 네트워크 또는 스토리지 격리 등이 환경에 따라 쓰인다.</li>
+          <li><strong>후보 확인과 승격</strong> · 후보의 복제 위치, 상태와 RPO를 확인하고 한 대를 승격한다. 안전 조건이 불확실하면 쓰기 전환을 보류하고 운영 절차를 따른다.</li>
+          <li><strong>라우팅과 재연결</strong> · DNS, VIP 또는 프록시가 새 Primary를 가리키게 한다. 앱은 기존 커넥션을 버리고 다시 연결한다. 커밋 결과가 불명확한 요청은 요청 ID로 확인하거나 멱등 키를 사용한다.</li>
+          <li><strong>검증과 재합류</strong> · 앱에서 쓰기·읽기와 기존 커밋 보존을 확인한다. 기존 Primary는 분기한 로그와 데이터 상태를 검사한 뒤, 지원되는 재동기화 또는 새 복제본 구성 절차로 합류시킨다.</li>
+        </ol>
+        <p>자동 전환은 감지부터 복구까지의 시간을 줄일 수 있고, 오탐과 네트워크 분리에도 안전해야 한다. 수동 전환은 데이터 위치와 영향 범위를 운영자가 판단할 수 있고, 사람의 판단과 호출 시간에 의존한다. 정상 상태에서 계획적으로 역할을 바꾸는 경우는 <strong>스위치오버</strong>라고 부른다.</p>
+        <p>단일 쓰기 Primary와 여러 복제본을 두는 구성이 출발점이다. 여러 노드의 쓰기를 허용하는 구성에서는 같은 키에 대한 충돌을 누가 해결하는지, 노드가 분리됐을 때 어디에서 쓰기를 받아도 되는지 별도로 설계한다. PostgreSQL 자가 운영에서는 Patroni와 분산 합의 저장소, MySQL에서는 InnoDB Cluster와 MySQL Router가 대표적인 예다.</p>
+        <p class="question-sources"><a href="https://patroni.readthedocs.io/en/latest/replication_modes.html">Patroni 복제 모드</a> · <a href="https://patroni.readthedocs.io/en/latest/watchdog.html">Patroni 펜싱과 Watchdog</a> · <a href="https://dev.mysql.com/doc/mysql-shell/8.4/en/mysql-innodb-cluster.html">MySQL InnoDB Cluster</a> · <a href="https://docs.kakaocloud.com/service/data-store/mysql/how-to-guides/mysql-instance-failover">카카오클라우드 MySQL 장애 전환</a></p>
+
+        <h3>복제 지연과 읽기 정합성</h3>
+        <p>주문 등록 직후 조회를 Replica로 보내면 반영 전 값이 보일 수 있다. 쓰기 직후의 조회는 일정 범위에서 Primary로 보내거나, 복제 위치를 전달하고 Replica가 그 위치까지 적용한 것을 확인한 뒤 읽는다. 평소 읽기는 후보 복제본의 지연과 용량을 고려해 분산한다.</p>
+        <p>지연이 늘면 <strong>어느 단계에서 밀리는지</strong> 확인한다. PostgreSQL의 <code>pg_stat_replication</code>에서는 <code>sent_lsn</code>, <code>write_lsn</code>, <code>flush_lsn</code>, <code>replay_lsn</code> 차이의 추세를 본다. MySQL에서는 <code>SHOW REPLICA STATUS</code>의 수신·적용 스레드와 에러, Performance Schema 복제 작업자 상태를 함께 본다. 시차 지표는 연결 단절이나 유휴 구간에서 단독으로 해석하기 어렵다. 고정된 복제 슬롯이 WAL 정리를 막는 상황에도 디스크 사용량을 확인한다.</p>
+        <p>배치가 로그를 대량 생성하면 일시 중단하거나 단위를 줄인다. 수신이 밀리면 네트워크와 전송을, 수신은 앞서는데 적용이 밀리면 복제본의 I/O·CPU·경합을 확인한다. 최신 읽기 요구가 높은 트래픽을 Primary로 옮길 때는 추가 부하를 감당할 수 있는지도 확인한다.</p>
+        <p class="question-sources"><a href="https://www.postgresql.org/docs/18/monitoring-stats.html#MONITORING-PG-STAT-REPLICATION-VIEW">PostgreSQL 복제 상태</a> · <a href="https://dev.mysql.com/doc/refman/8.4/en/show-replica-status.html">MySQL 복제 상태</a></p>
+        <details class="role-question"><summary>면접에서 45초로 설명한다면</summary><div class="question-body">
+          <blockquote>먼저 어떤 장애에서 얼마 만에 복구하고 어느 범위의 데이터 손실을 감내할지 정하겠습니다. Primary와 Standby를 다른 장애 영역에 두고, 장애를 감지하면 기존 Primary의 쓰기를 차단한 뒤 복제 위치가 확인된 후보를 승격하겠습니다. 앱이 새 Primary로 재연결해 쓰기를 재개했는지, 성공 응답을 받은 커밋이 남아 있는지까지 검증하겠습니다.</blockquote>
+        </div></details>
+      </section>
+
+      <section id="consistency" aria-labelledby="consistency-title">
+        <h2 id="consistency-title">트랜잭션, 격리 수준, MVCC</h2>
+        <p class="lead">정합성은 데이터가 업무 규칙을 만족하는 상태다. 예를 들어 시안은 존재하는 배너에 속하고, 이미 변경된 시안에 예전 AI 결과가 덮어써지면 안 된다. DB 제약, 트랜잭션 경계, 동시 실행 제어가 각각 맡을 규칙을 정한다.</p>
+
+        <h3>ACID와 네 가지 읽기 상황</h3>
+        <dl class="glossary">
+          <div><dt>Atomicity · 원자성</dt><dd>트랜잭션의 변경을 전부 반영하거나 전부 취소한다.</dd></div>
+          <div><dt>Consistency · 일관성</dt><dd>트랜잭션 전후에 제약과 업무 불변식이 유지되도록 설계한다. 예를 들어 재고 음수 금지는 DB 제약 또는 동시성 안전한 쓰기 경계로 보장한다.</dd></div>
+          <div><dt>Isolation · 격리</dt><dd>동시에 실행될 때 서로의 변경을 언제 볼 수 있는지와 어떤 실행 결과를 허용할지 정한다.</dd></div>
+          <div><dt>Durability · 지속성</dt><dd>성공한 커밋이 어떤 장애 범위에서 보존되는지 로그 플러시, 저장 장치, 복제 확인 정책으로 정의한다.</dd></div>
+        </dl>
+        <ul>
+          <li><strong>Dirty read</strong> · A가 아직 커밋하지 않은 가격을 B가 읽었는데 A가 나중에 롤백한다.</li>
+          <li><strong>Non-repeatable read</strong> · 같은 트랜잭션에서 같은 상품을 두 번 읽는 사이 다른 트랜잭션이 가격을 바꾸고 커밋해서 값이 달라진다.</li>
+          <li><strong>Phantom read</strong> · <code>status = 'ready'</code> 목록을 두 번 읽는 사이 다른 트랜잭션이 조건에 해당하는 행을 추가하거나 제거해 목록이 달라진다.</li>
+          <li><strong>Write skew</strong> · 당직 두 명 중 최소 한 명이 남아야 한다. 둘 다 스냅샷에서 두 명이 당직이라고 읽고 각자 다른 행의 상태를 끄면, 각각의 쓰기는 충돌하지 않아도 전체 규칙이 깨진다.</li>
+        </ul>
+
+        <div class="sheet-scroll" role="region" aria-label="SQL 표준 격리 수준별 허용 현상" tabindex="0">
+          <table>
+            <caption>SQL 표준이 격리 수준별로 허용하는 읽기 이상</caption>
+            <thead><tr><th scope="col">격리 수준</th><th scope="col">Dirty read</th><th scope="col">Non-repeatable read</th><th scope="col">Phantom read</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Read Uncommitted</th><td>허용</td><td>허용</td><td>허용</td></tr>
+              <tr><th scope="row">Read Committed</th><td>차단</td><td>허용</td><td>허용</td></tr>
+              <tr><th scope="row">Repeatable Read</th><td>차단</td><td>차단</td><td>허용</td></tr>
+              <tr><th scope="row">Serializable</th><td>차단</td><td>차단</td><td>차단</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>PostgreSQL</strong>의 기본은 Read Committed이고 Read Uncommitted를 요청해도 Read Committed처럼 동작한다. Repeatable Read는 스냅샷을 유지해 팬텀 읽기까지 차단할 수 있지만, write skew 같은 직렬화 이상은 여전히 가능하다. Serializable은 의존성을 추적해 필요한 트랜잭션을 중단할 수 있으므로, 직렬화 실패 시 트랜잭션 전체를 재시도한다.</p>
+        <p><strong>MySQL InnoDB</strong>의 기본은 Repeatable Read다. 일반 일관 읽기는 첫 일관 읽기에서 만든 스냅샷을 재사용한다. 잠금 읽기와 DML은 현재 버전과 잠금 규칙을 사용하므로, 같은 트랜잭션에 일반 읽기와 잠금 읽기를 섞으면 서로 다른 상태가 관찰될 수 있다. 범위 검색의 next-key lock은 인덱스 레코드와 앞쪽 간격을 잠그며, 유니크 인덱스로 한 행을 정확히 찾는 경우 등에는 잠금 범위가 달라진다.</p>
+        <p class="question-sources"><a href="https://www.postgresql.org/docs/18/transaction-iso.html">PostgreSQL 격리 수준</a> · <a href="https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html">InnoDB 격리 수준</a> · <a href="https://dev.mysql.com/doc/refman/8.4/en/innodb-locking.html">InnoDB 잠금</a></p>
+
+        <h3>MVCC에서 스냅샷과 쓰기 잠금이 만나는 지점</h3>
+        <p>MVCC는 행의 버전을 유지해 트랜잭션이 자기 스냅샷에서 볼 수 있는 버전을 읽게 한다. 일반 조회는 다른 트랜잭션의 쓰기와 행 잠금 경쟁을 줄인다. 같은 행을 바꾸는 쓰기끼리는 잠금 경쟁이 생길 수 있고, <code>SELECT … FOR UPDATE</code>처럼 의도적으로 행에 잠금을 거는 읽기도 있다.</p>
+        <ul>
+          <li><strong>InnoDB</strong>는 읽기 뷰를 기준으로 레코드의 변경 이력을 확인하고 필요하면 undo 레코드로 이전 버전을 복원한다. 오래된 읽기 뷰는 purge를 지연시킬 수 있다.</li>
+          <li><strong>PostgreSQL</strong>은 업데이트 시 새 튜플 버전을 만들고 스냅샷이 볼 수 있는 버전을 선택한다. 오래된 스냅샷이 남으면 VACUUM이 더 이상 필요하지 않은 버전을 재사용 가능하게 만드는 데 제약이 생긴다.</li>
+        </ul>
+        <p>재고가 양수일 때만 차감하는 식으로 조건을 한 문장에 넣을 수 있다면 <code>UPDATE stock SET qty = qty - 1 WHERE id = ? AND qty &gt; 0</code>처럼 쓰고 갱신 행 수를 본다. 여러 검사를 거쳐 갱신한다면 짧은 트랜잭션 안에서 잠금 읽기와 검증을 수행한다. 외부 AI 호출처럼 오래 걸리는 작업은 시작 시 버전을 기억하고 결과 저장 시 그 버전을 조건으로 검사할 수 있다.</p>
+        <p class="question-sources"><a href="https://dev.mysql.com/doc/refman/8.4/en/innodb-multi-versioning.html">InnoDB MVCC</a> · <a href="https://www.postgresql.org/docs/18/routine-vacuuming.html">PostgreSQL VACUUM</a></p>
+
+        <h3>분산 정합성, 메시지와 캐시</h3>
+        <ul>
+          <li><strong>CAP</strong> · 네트워크 분할을 겪는 동안 시스템이 선형화 가능성의 의미에서 일관성을 지키면서 모든 정상 노드의 요청에 정의된 가용성까지 함께 보장할 수 없다는 결과다. 실제 서비스에서는 어떤 요청이 잠시 실패할 수 있는지, 어떤 화면이 오래된 값을 허용하는지 경계를 정한다.</li>
+          <li><strong>2PC와 Saga</strong> · 2PC는 참여자에게 준비를 요청한 뒤 커밋 또는 중단을 결정한다. 준비된 참여자가 최종 결정을 기다리는 시간이 생길 수 있다. Saga는 서비스별 로컬 트랜잭션을 이어가고 실패 시 업무상 보상 처리를 실행한다. 보상과 재시도에도 중복 처리 기준이 필요하다.</li>
+          <li><strong>Transactional Outbox</strong> · 업무 데이터와 발행할 이벤트를 같은 로컬 트랜잭션에 저장한다. 별도 발행기가 재시도하기 때문에 수신자는 이벤트 ID로 중복을 식별하고, 순서가 필요한 데이터는 개체 ID와 버전을 함께 관리한다.</li>
+          <li><strong>Cache-aside와 write-through</strong> · Cache-aside는 캐시 미스에 DB를 읽어 캐시를 채운다. 쓰기 뒤 무효화 실패, 오래된 읽기 결과가 다시 캐시에 채워지는 상황을 TTL·버전·재처리로 다룬다. Write-through는 쓰기 경로에서 캐시 갱신을 함께 수행하고, 어느 시스템이 기준인지와 부분 실패 처리 순서를 정한다.</li>
+        </ul>
+        <p class="question-sources"><a href="https://dl.acm.org/doi/10.1145/564585.564601">Gilbert·Lynch의 CAP 논문</a> · <a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/saga.html">AWS Saga 패턴</a> · <a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html">AWS Transactional Outbox</a></p>
+      </section>
+      <section id="incident" aria-labelledby="incident-title">
+        <h2 id="incident-title">장애 대응과 쓰기 지연 진단</h2>
+        <p class="lead">앱의 DB 타임아웃을 커넥션 풀 대기, 연결, SQL 실행, 커밋으로 나눠 보면 장애 위치를 좁힐 수 있다. 앱에서 관찰한 시간대와 DB·네트워크 지표를 같은 축에서 비교한다.</p>
+        <ol class="steps">
+          <li><strong>탐지와 공유</strong> · 시작 시각과 최근 배포·설정 변경·배치 실행을 기록한다. 읽기와 쓰기의 p95·p99, 오류율, 성공한 커밋 수와 영향받는 AZ·DB·고객을 파악한다.</li>
+          <li><strong>영향 완화</strong> · 재시도 폭주나 무거운 배치를 억제한다. 알려진 최근 변경을 되돌리거나 트래픽을 우회할 때는 정상 경로의 수용량을 확인한다. 담당자와 영향, 진행 중인 조치, 다음 확인 시점을 공유한다.</li>
+          <li><strong>원인 분리와 복구</strong> · DNS·TCP·TLS·풀·대기 이벤트로 병목을 나눈다. Primary 장애를 확인했다면 복제 상태, RPO, 기존 노드의 쓰기 차단을 확인하고 전환을 판단한다.</li>
+          <li><strong>복구 검증과 RCA</strong> · 실제 애플리케이션에서 새 쓰기와 조회가 되고, 성공 응답받은 쓰기가 남아 있는지 확인한다. 시간대별 장애 기록을 남기고 재발 방지 작업에 담당자·완료 조건을 지정한다.</li>
+        </ol>
+
+        <div class="sheet-scroll" role="region" aria-label="장애 유형별 판단과 조치" tabindex="0">
+          <table class="stack-table" role="table">
+            <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">관찰한 신호</th><th scope="col" role="columnheader">확인할 것</th><th scope="col" role="columnheader">완화와 근본 조치</th></tr></thead>
+            <tbody role="rowgroup">
+              <tr role="row"><th scope="row" role="rowheader">특정 AZ의 연결만 느림</th><td role="cell" data-label="확인할 것">같은 DB DNS 주소·포트로 영향받는 앱과 정상 앱을 비교한다. Linux <code>ss -tin</code>에서 RTT·재전송, 연결 단계별 지연을 본다.</td><td role="cell" data-label="완화와 근본 조치">확인된 비정상 경로에서 요청을 빼거나 정책 변경을 되돌린다. DNS 캐시와 프록시 용량을 확인한다.</td></tr>
+              <tr role="row"><th scope="row" role="rowheader">풀 대기와 타임아웃 증가</th><td role="cell" data-label="확인할 것">대기 요청, 활성 연결, 서버 세션과 트랜잭션 지속 시간을 본다. 연결 누수와 느린 쿼리의 점유를 구분한다.</td><td role="cell" data-label="완화와 근본 조치">동시 유입과 재시도를 제한한다. 원인 확인 뒤 연결 반환·타임아웃·앱 인스턴스당 풀 크기를 수정한다.</td></tr>
+              <tr role="row"><th scope="row" role="rowheader">같은 키나 테이블의 쓰기가 느림</th><td role="cell" data-label="확인할 것">PostgreSQL <code>pg_blocking_pids()</code>, MySQL Performance Schema의 <code>data_lock_waits</code>로 블로커와 대기자를 찾는다.</td><td role="cell" data-label="완화와 근본 조치">필요하면 롤백 영향을 확인하고 블로커 정리를 협의한다. 장기 트랜잭션을 줄이고 락 획득 순서와 인덱스 경로를 점검한다.</td></tr>
+              <tr role="row"><th scope="row" role="rowheader">CPU 또는 읽기 I/O 급증</th><td role="cell" data-label="확인할 것">부하를 많이 쓰는 SQL의 빈도·총 시간, 예상/실제 행 수와 버퍼, 통계와 실행 계획을 확인한다.</td><td role="cell" data-label="완화와 근본 조치">문제 작업을 제한한다. 대표 파라미터로 계획을 재현하고 조건식·인덱스·통계를 검토한다.</td></tr>
+              <tr role="row"><th scope="row" role="rowheader">쓰기 I/O와 커밋이 함께 느림</th><td role="cell" data-label="확인할 것">스토리지 쓰기 지연, 디스크 큐, IOPS 한도와 로그 동기화 대기를 본다. PostgreSQL은 <code>pg_stat_wal</code>과 <code>pg_stat_io</code> 등 버전에 맞는 지표를 사용한다.</td><td role="cell" data-label="완화와 근본 조치">대량 쓰기를 잠시 줄인다. 한도가 병목이면 처리량을 조정한다. 커밋 안전성 설정 변경은 장애 범위와 RPO를 기준으로 검토한다.</td></tr>
+              <tr role="row"><th scope="row" role="rowheader">커밋만 느리고 <code>IPC/SyncRep</code> 증가</th><td role="cell" data-label="확인할 것">Primary에서 동기 Standby의 응답을 기다리는 상황이다. 노드 간 네트워크와 Standby의 WAL 쓰기·플러시·적용을 나눠 본다.</td><td role="cell" data-label="완화와 근본 조치">복제 경로를 복구한다. 동기 후보를 바꿀 때는 후보의 복제 위치와 원하는 보호 조건을 확인한다.</td></tr>
+              <tr role="row"><th scope="row" role="rowheader">Replica 반영 지연 증가</th><td role="cell" data-label="확인할 것">전송과 적용 중 밀리는 단계를 구분한다. 대형 DML, 복제 작업자 오류, CPU·I/O와 읽기 부하를 확인한다.</td><td role="cell" data-label="완화와 근본 조치">배치 단위를 줄이고, 최신 데이터가 필요한 조회는 여유가 있는 적절한 노드로 보낸다.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>낮은 CPU인데 DB가 느린 예</h3>
+        <p>앱 쓰기 지연이 100ms에서 3초로 뛰고 CPU가 20%라고 하자. 풀에서 2.8초를 기다렸다면 연결 점유부터 조사한다. DB에서 세션들이 같은 행을 잠근 트랜잭션 뒤에 줄을 서 있다면 블로커를 확인한다. SQL 실행은 빠르고 <code>COMMIT</code>만 느리며 <code>SyncRep</code> 대기가 늘면 동기 복제 경로를 본다. 같은 현상이라도 서비스 시간 중 어느 구간이 늘었는지에 따라 조치가 달라진다.</p>
+
+        <h3>타임아웃 났던 쓰기 요청은 어떻게 처리하나</h3>
+        <p>서버가 커밋한 뒤 응답만 유실될 수 있다. 같은 주문을 재요청할 때는 요청 ID·거래 ID로 기존 결과를 조회하거나, DB 고유 제약과 멱등 키로 중복 반영을 방지한다. 재시도에는 상한과 백오프를 둔다. 데드락이나 직렬화 실패로 트랜잭션이 취소되면, 실패한 단계만 반복하는 대신 트랜잭션을 새로 시작해 다시 읽고 판단한다.</p>
+        <p class="question-sources"><a href="https://www.postgresql.org/docs/18/monitoring-stats.html">PostgreSQL 대기 이벤트</a> · <a href="https://www.postgresql.org/docs/18/view-pg-locks.html">PostgreSQL 잠금 진단</a> · <a href="https://dev.mysql.com/doc/refman/8.4/en/performance-schema-lock-tables.html">MySQL 잠금 지표</a> · <a href="https://github.com/iproute2/iproute2/blob/main/man/man8/ss.8">Linux TCP 소켓 진단</a></p>
+        <details class="role-question"><summary>면접에서 45초로 설명한다면</summary><div class="question-body">
+          <blockquote>먼저 읽기와 쓰기의 지연, 오류율, 성공한 커밋 수로 영향 범위를 잡겠습니다. 앱에서 풀 대기와 연결, SQL 실행, 커밋 시간을 나누고 같은 시각의 DB 대기 이벤트와 맞춰 보겠습니다. 특정 AZ에서만 연결이 느리면 네트워크를, 특정 키에서만 쓰기가 밀리면 블로커를 확인하겠습니다. 커밋만 느리면 로그 디스크와 동기 복제 경로를 보겠습니다. 조치 후 실제 앱에서 쓰기가 재개됐는지 확인하겠습니다.</blockquote>
+        </div></details>
+      </section>
+
+      <section id="modeling" aria-labelledby="modeling-title">
+        <h2 id="modeling-title">관계형 DB와 MongoDB</h2>
+        <p class="lead">배너 하나에 시안이 여러 개 달린다는 1:N 관계를 어디에 표현할지 생각한다. 같은 데이터를 저장해도 자주 조회하는 단위와 DB가 강제할 규칙에 따라 설계가 달라진다.</p>
+
+        <h3>배너와 시안의 저장·조회 단위</h3>
+        <p><strong>관계형 예시</strong> · <code>banners(id, title)</code>에 배너를, <code>banner_variants(id, banner_id, image_key, version)</code>에 시안을 둔다. 배너 <code>b1</code>에 시안 <code>v1</code>과 <code>v2</code>가 있으면 두 시안이 모두 <code>b1</code>을 참조한다. 기본 키는 행을 식별하고 외래 키와 <code>NOT NULL</code>은 실제 배너에 소속된 시안만 허용한다. 배너 제목은 한 곳에서 수정하고 화면에서 관련 행은 <code>JOIN</code>으로 결합한다.</p>
+        <pre><code>SELECT b.title, v.id, v.image_key
+FROM banners AS b
+JOIN banner_variants AS v ON v.banner_id = b.id
+WHERE b.id = 'b1';</code></pre>
+        <p><strong>MongoDB 예시</strong> · 배너 문서 안의 <code>variants</code> 배열에 두 시안을 넣으면 배너와 시안을 함께 읽을 수 있다. 시안 수가 늘거나 개별 시안을 자주 읽고 쓰면 시안별 문서에 <code>banner_id</code>를 저장하는 참조 모델을 검토한다. 별도 컬렉션은 개별 조회나 <code>$lookup</code>으로 결합한다.</p>
+        <pre><code>{
+  _id: "b1",
+  title: "여름 세일",
+  variants: [
+    { id: "v1", result: { image_key: "a.png" }, version: 3 },
+    { id: "v2", result: { image_key: "b.png" }, version: 1 }
+  ]
+}</code></pre>
+        <p>관계형 예시에서 없는 배너 <code>b999</code>를 참조하면 외래 키 검사가 실패한다. 별도 MongoDB 문서의 <code>banner_id</code> 타입은 스키마 검증으로, 중복은 고유 인덱스로 관리할 수 있다. 다른 컬렉션에 실제 배너가 있는지와 배너 삭제 때 시안을 어떻게 처리할지는 쓰기 경계와 서비스 로직으로 설계한다.</p>
+
+        <h3>NC AI 사례와 버전 조건 갱신</h3>
+        <p>시안 단위로 비동기 배너 편집이 진행됐다. 작업 시작 시점에는 시안별 잠금으로 중복 실행을 제어하고, 결과 저장 시점에는 기대 버전을 확인해 예전 작업의 덮어쓰기를 막았다. 예를 들어 작업이 버전 3을 읽었는데 다른 작업이 버전 4를 먼저 커밋했다면, 아래의 최종 쓰기는 조건을 충족하지 않는다. 예제 필드와 값은 학습용이다.</p>
+        <pre><code>db.banner_variants.updateOne(
+  { _id: "v1", version: 3 },
+  { $set: { "result.image_key": "new.png" }, $inc: { version: 1 } }
+)</code></pre>
+        <p>MongoDB는 한 문서에 대한 조건과 필드 갱신을 단일 쓰기에서 처리한다. PostgreSQL에서도 <code>UPDATE … WHERE id = … AND version = …</code>로 같은 패턴을 쓸 수 있다. 여러 문서에 걸친 쓰기에는 지원 환경에서 다중 문서 트랜잭션을 사용할 수 있다. PostgreSQL은 정형 컬럼에 외래 키를 두면서 가변 메타데이터를 <code>jsonb</code>에 저장하는 설계도 가능하다.</p>
+        <p class="question-sources"><a href="https://www.postgresql.org/docs/18/ddl-constraints.html">PostgreSQL 제약 조건</a> · <a href="https://www.postgresql.org/docs/18/datatype-json.html">PostgreSQL JSONB</a> · <a href="https://www.mongodb.com/docs/manual/data-modeling/embedding/">MongoDB 임베딩</a> · <a href="https://www.mongodb.com/docs/manual/data-modeling/referencing/">MongoDB 참조</a> · <a href="https://www.mongodb.com/docs/manual/core/write-operations-atomicity/">MongoDB 쓰기 원자성</a></p>
+        <details class="role-question"><summary>왜 NC AI에서 MongoDB를 썼나요?</summary><div class="question-body">
+          <blockquote>배너 편집은 특정 시안 하나를 기준으로 진행됐고, 결과 참조와 편집 버전을 시안 단위로 다루는 방식이 기능에 잘 맞았습니다. 저는 작업 시작 시 잠금과 결과 저장 시 버전 조건을 구현했습니다. PostgreSQL에서도 조건부 갱신이 가능하므로, 처음 설계한다면 읽기 패턴과 참조 무결성, 변경 경계를 기준으로 결정하겠습니다.</blockquote>
+          <p>제품의 초기 DB 채택 배경을 묻는다면 실제로 아는 결정 범위를 밝힌다. Finder에서는 PostgreSQL 행 잠금과 입력 버전 검사로 오래된 Agent 결과가 반영되는 문제를 다뤘다.</p>
+        </div></details>
+      </section>
+      <section id="operations" aria-labelledby="operations-title">
+        <h2 id="operations-title">백업·이전·DBaaS 운영</h2>
+
+        <h3>백업과 PITR로 논리 장애 복구</h3>
+        <p>오류가 난 <code>DELETE</code>가 커밋되면 복제본에도 전달된다. 이 경우에는 기준 백업과 변경 로그를 사용해 잘못된 커밋 직전까지 별도 인스턴스에 복원한다. PostgreSQL은 물리 기준 백업과 WAL, MySQL은 지원되는 백업과 binlog의 연속성이 중요하다. 복구 범위와 시간이 목표에 맞는지 실제 복원으로 측정한다.</p>
+        <ol class="steps">
+          <li>잘못된 변경의 커밋 시각·시간대, 영향받은 키, 이후 정상 쓰기 범위를 확인한다.</li>
+          <li>격리된 복원 대상에서 데이터·스키마·권한과 읽기·쓰기를 확인한다.</li>
+          <li>이후 발생한 정상 변경을 보존할 방법을 정하고 필요한 행을 병합하거나 서비스를 전환한다.</li>
+        </ol>
+        <p class="question-sources"><a href="https://www.postgresql.org/docs/18/continuous-archiving.html">PostgreSQL PITR</a> · <a href="https://docs.kakaocloud.com/service/data-store/mysql/how-to-guides/mysql-point-in-time-recovery">카카오클라우드 MySQL 시점 복원</a></p>
+
+        <h3>클라우드 DB 이관과 검증</h3>
+        <p>사전에는 엔진·버전, 문자 집합, 타입, 시간대, 스키마와 권한을 확인하고 엔드포인트 연결을 점검한다. <strong>Full Load</strong>로 기존 데이터를 옮기고 <strong>CDC</strong>를 사용하는 구성에서는 이관 중 변경도 따라잡는다. 검증은 비교 시점을 맞춘 뒤 테이블별 건수, PK 범위별 집계, 중요한 필드와 필요한 표본을 대조한다. 건수가 같아도 값이 어긋날 수 있다.</p>
+        <p>전환 직전 원본 쓰기를 제어하고 변경의 최종 적용 위치와 핵심 데이터 검증 결과를 확인한다. 연결을 넘긴 뒤에는 실제 앱 읽기·쓰기와 스키마·권한을 검증한다. 대상에서 새 쓰기가 시작된 후 되돌릴 계획에는 그 쓰기를 어떻게 보존할지도 포함한다.</p>
+        <details class="role-question"><summary>LG CNS 이관 PoC를 45초로 말한다면</summary><div class="question-body">
+          <blockquote>LG CNS 클라우드 아키텍처 인턴 때 온프레미스 DB를 Amazon RDS로 옮기는 시나리오를 AWS DMS로 검증했습니다. 원본 데이터가 복제되는지, 원본과 대상의 데이터가 일치하는지, 모니터링에서 이전 상태를 확인할 수 있는지 봤습니다. 여러 환경의 인프라 구성을 Terraform으로 관리하는 PoC도 진행했습니다. 작업 완료와 데이터 검증을 별도의 기준으로 본 경험입니다.</blockquote>
+          <p>당시 직접 확인한 테이블·쿼리·모니터링 화면이 기억나면 하나를 덧붙인다. 운영 전환 기준이나 CDC 상세 설정은 질문의 범위에 맞춰 개념이나 설계로 설명한다.</p>
+        </div></details>
+        <p class="question-sources"><a href="https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Task.CDC.html">AWS DMS Full Load와 CDC</a> · <a href="https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Validating.html">AWS DMS 데이터 검증</a> · <a href="https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Monitoring.html">AWS DMS 모니터링</a></p>
+
+        <h3>Terraform으로 환경을 구성하는 흐름</h3>
+        <p><code>main.tf</code>에 제공자와 원하는 리소스를 선언한다. <code>terraform init</code>으로 작업 환경과 플러그인을 초기화하고, <code>terraform plan -out=tfplan</code>으로 예상 변경을 저장한다. <code>terraform show tfplan</code>에서 생성·수정·교체·삭제를 검토한 뒤 <code>terraform apply tfplan</code>으로 제공자 API를 호출한다. Terraform의 기본 로컬 상태 파일인 <code>terraform.tfstate</code>는 코드 주소를 실제 리소스와 연결한다. 원격 백엔드를 쓰면 관리 상태를 원격에 저장한다.</p>
+        <p>DB 교체가 계획에 들어 있으면 영향 범위와 복원 가능성, 적용 순서를 확인한다. Infrastructure as Code로 DB·네트워크를 구성하고, 이관 데이터의 복제·검증은 AWS DMS와 운영 절차가 담당한다. HA의 실시간 장애 감지와 승격은 운영 중 HA 구성요소가 맡는다.</p>
+        <p class="question-sources"><a href="https://developer.hashicorp.com/terraform/cli/run">Terraform 작업 흐름</a> · <a href="https://developer.hashicorp.com/terraform/language/state">Terraform 상태</a></p>
+
+        <h3>DBaaS 제어 경로와 테스트</h3>
+        <p>생성·백업·복원·스케일 변경은 오래 걸릴 수 있다. API에서 요청 ID와 작업 상태를 저장하고, 워커가 처리한 뒤 실제 리소스 상태를 다시 읽어 완료를 확정한다. 같은 요청을 다시 보내는 경우의 멱등성, 동일 인스턴스에서 충돌하는 작업의 직렬화, 단계별 제한 시간과 재처리 기준을 둔다. 고객에게는 진행 중·성공·실패와 재시도 가능 여부를 보여준다.</p>
+        <ul>
+          <li><strong>복원</strong> · 서로 다른 시점, 빈 DB와 대표 크기의 DB, 로그 누락·보존 범위 초과, 복원 뒤 실제 접속과 데이터 검증.</li>
+          <li><strong>가용성</strong> · Primary 종료와 네트워크 분리, 복제가 뒤처진 후보, 앱 재연결, 기존 Primary 재합류, 복구 중 두 번째 장애.</li>
+          <li><strong>제어 경로</strong> · 요청 중복, 워커 중단, 성공 응답 유실, 권한 범위와 고객 간 격리, 버전 업그레이드 중 실패와 롤백 기준.</li>
+          <li><strong>운영</strong> · 모니터링과 알림이 실제 서비스 증상을 포착하는지, 작업과 변경을 감사 기록에서 추적할 수 있는지 확인한다.</li>
+        </ul>
+      </section>
+      <section id="role-questions" aria-labelledby="role-questions-title">
+        <h2 id="role-questions-title">직무 질문과 답변</h2>
+        <p class="intro">질문별로 먼저 30~45초 답변을 말하고, 이어서 개념과 확인할 지표를 설명한다.</p>
+
+        <details class="role-question" id="role-question-1" open>
+          <summary>이 직무에서 어떤 일을 한다고 이해했나요?</summary>
+          <div class="question-body">
+            <blockquote><p>카카오클라우드와 계열사의 MySQL·PostgreSQL을 운영하고, 백업·복구·모니터링·고가용성 같은 절차를 자동화하며, 같은 기능이 관리형 DB에서 제대로 동작하는지 기획·테스트하는 직무로 이해했습니다. 계열사 이관에서는 전환 전에 복제 지연과 데이터 정합성을 확인하는 일이 중요하다고 봤습니다.</p></blockquote>
+            <dl class="answers"><div><dt>핵심 개념</dt><dd>기술 질문에서는 매일 어떻게 건강 상태를 판단할지, 복원이 됐다는 것을 어떤 결과로 검증할지 하나씩 구체화한다.</dd></div>
+              <div><dt>꼬리질문</dt><dd>첫 업무로 무엇을 맡고 싶나요? → 백업·복원 검증이나 이관 데이터 대조 중 하나를 골라 자동화할 입력·검사·실패 로그를 말한다.</dd></div></dl>
+            <p class="question-sources"><a href="https://docs.kakaocloud.com/service/data-store/mysql/mysql-main">카카오클라우드 DB 기능</a></p>
+          </div>
+        </details>
+        <details class="role-question" id="role-question-2">
+          <summary>MVCC, 격리 수준, 행 잠금의 관계를 설명해 주세요.</summary>
+          <div class="question-body">
+            <blockquote><p>MVCC는 여러 버전 중 어떤 값이 보이는지 결정합니다. PostgreSQL의 기본 READ COMMITTED에서 일반 SELECT는 문장마다 새 스냅샷을 볼 수 있고, InnoDB의 기본 REPEATABLE READ에서는 첫 일반 읽기에서 정해진 스냅샷을 이후 일관 읽기에도 사용합니다. 같은 행을 쓰려는 작업에는 잠금이 관여합니다.</p></blockquote>
+            <dl class="answers"><div><dt>핵심 개념</dt><dd>스냅샷은 읽기 가시성, 행 잠금은 동시에 쓸 때의 제어다. Finder의 잠금은 상태 변경 순간을 보호하고, 버전 검사는 그 사이에 입력이 바뀐 오래된 결과를 걸러낸다.</dd></div>
+              <div><dt>꼬리질문</dt><dd>데드락이면? → 누가 누구를 기다리는지 본다. 대기가 순환해 한 트랜잭션이 취소되면 롤백 후 처음부터 읽고 판단한다.</dd></div></dl>
+            <p class="question-sources"><a href="https://www.postgresql.org/docs/18/transaction-iso.html">PostgreSQL 격리</a> · <a href="https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html">InnoDB 격리</a></p>
+          </div>
+        </details>
+        <details class="role-question" id="role-question-3">
+          <summary>DB CPU는 낮은데 응답이 느립니다. 어디부터 보나요?</summary>
+          <div class="question-body">
+            <blockquote><p>먼저 지연이 시작된 시각과 영향받는 API를 확인하겠습니다. 애플리케이션의 커넥션 풀 대기와 DB 내부 실행 시간을 나누고, DB에서 락·I/O·네트워크 대기를 같은 시간에 비교하겠습니다. 잠금이면 가장 오래 열린 세션과 그 세션을 기다리는 작업을 확인하겠습니다.</p></blockquote>
+            <dl class="answers"><div><dt>핵심 개념</dt><dd>PostgreSQL은 pg_stat_activity의 wait_event와 pg_blocking_pids, MySQL은 Performance Schema의 data_lock_waits가 출발점이다. Linux 접근이 가능한 환경에서는 iostat로 I/O 대기와 장치 상태를 보고, 관리형 환경에서는 제공되는 지표를 확인한다.</dd></div>
+              <div><dt>꼬리질문</dt><dd>커넥션이 꽉 찼다면? → 풀 누수나 오래 열린 트랜잭션, 쿼리 지연에 따른 점유 증가를 확인하고 풀 제한·타임아웃과 실제 동시 부하를 같이 검토한다.</dd></div></dl>
+            <p class="question-sources"><a href="https://www.postgresql.org/docs/18/monitoring-stats.html">PostgreSQL 통계</a> · <a href="https://dev.mysql.com/doc/refman/8.4/en/performance-schema-data-lock-waits-table.html">MySQL 락 대기</a> · <a href="https://docs.kakaocloud.com/service/management/monitoring/monitoring-metric">카카오클라우드 지표</a></p>
+          </div>
+        </details>
+        <details class="role-question" id="role-question-4">
+          <summary>복합 인덱스가 있는데 테이블 전체를 읽는 이유는 무엇인가요?</summary>
+          <div class="question-body">
+            <blockquote><p>조건에 맞는 행이 많거나 통계가 실제 분포와 다르면 전체 읽기가 더 싸게 추정될 수 있습니다. 쿼리의 필터와 정렬이 인덱스 키 순서에 맞는지 보고, 실행 계획에서 예상·실제 행 수와 버퍼 읽기, 반복 횟수를 확인하겠습니다.</p></blockquote>
+            <dl class="answers"><div><dt>핵심 개념</dt><dd>예로 tenant_id 등호, occurred_at 범위와 정렬에는 (tenant_id, occurred_at) 순서를 검토한다. 암시적 변환과 컬럼을 감싼 함수도 살핀다. EXPLAIN ANALYZE는 쿼리를 실행하므로 실행 영향, 특히 변경문인지 확인한다.</dd></div>
+              <div><dt>꼬리질문</dt><dd>인덱스를 바로 추가하나요? → 빈도와 전체 비용을 확인하고 테스트 환경에서 행 결과·계획·쓰기 비용을 비교한다.</dd></div></dl>
+            <p class="question-sources"><a href="https://www.postgresql.org/docs/18/using-explain.html">PostgreSQL 실행 계획</a> · <a href="https://www.postgresql.org/docs/18/indexes-multicolumn.html">복합 인덱스</a></p>
+          </div>
+        </details>
+        <details class="role-question" id="role-question-5">
+          <summary>사용자가 행을 잘못 삭제했습니다. 복제본이 있는데 어떻게 복구하나요?</summary>
+          <div class="question-body">
+            <blockquote><p>삭제가 커밋된 시간과 범위를 확인하겠습니다. 삭제도 복제될 수 있어 백업과 로그를 사용해 커밋 직전 상태를 새 DB로 복원하겠습니다. 대상 행과 제약조건을 검증하고, 그 이후 들어온 정상 쓰기를 어떻게 유지할지 정한 뒤 병합 또는 전환하겠습니다.</p></blockquote>
+            <dl class="answers"><div><dt>핵심 개념</dt><dd>RPO는 허용 가능한 데이터 손실을 시간으로 표현한 목표, RTO는 서비스 복구까지의 시간 목표다. PostgreSQL PITR은 기준 백업과 WAL, MySQL PITR은 백업과 binlog 보관 범위를 확인한다.</dd></div>
+              <div><dt>꼬리질문</dt><dd>백업은 성공했는데 복원이 실패한다면? → 로그의 연속성, 보관 기간, 호환 버전·권한·스토리지를 확인한다. 복원본 연결과 데이터 검증을 별도 단계로 테스트한다.</dd></div></dl>
+            <p class="question-sources"><a href="https://docs.kakaocloud.com/service/data-store/mysql/how-to-guides/mysql-point-in-time-recovery">카카오클라우드 MySQL 시점 복원</a> · <a href="https://www.postgresql.org/docs/18/continuous-archiving.html">PostgreSQL PITR</a></p>
+          </div>
+        </details>
+        <details class="role-question" id="role-question-6">
+          <summary>Primary 장애 시 standby를 바로 승격하나요?</summary>
+          <div class="question-body">
+            <blockquote><p>장애 범위와 standby의 마지막 변경 적용 위치를 먼저 확인합니다. 지연과 허용 손실 범위를 보고 승격 후보를 고른 뒤 이전 primary의 쓰기 경로를 차단합니다. 전환 후에는 새 쓰기·읽기 엔드포인트와 애플리케이션 재연결, 정상 쓰기를 확인합니다.</p></blockquote>
+            <dl class="answers"><div><dt>핵심 개념</dt><dd>비동기 복제에서는 원본의 마지막 커밋이 후보에 없을 수 있다. 수신과 적용이 구분되며, 지연 수치만으로 모든 트랜잭션을 확인할 수 없으므로 엔진이 제공하는 복제 위치도 본다.</dd></div>
+              <div><dt>꼬리질문</dt><dd>이전 primary가 돌아오면? → 두 노드에 쓰기가 동시에 들어가지 않게 하고 새 primary와 비교해 재동기화 또는 재구축한다.</dd></div></dl>
+            <p class="question-sources"><a href="https://docs.kakaocloud.com/service/data-store/mysql/how-to-guides/mysql-instance-failover">카카오클라우드 Failover</a> · <a href="https://www.postgresql.org/docs/18/warm-standby.html">PostgreSQL Standby</a></p>
+          </div>
+        </details>
+        <details class="role-question" id="role-question-7">
+          <summary>DB를 클라우드로 옮기면서 정합성을 어떻게 확인하나요?</summary>
+          <div class="question-body">
+            <blockquote><p>스키마·권한·타입을 먼저 확인하고, 초기 복사의 기준 시점과 변경 데이터 캡처의 시작 위치를 맞추겠습니다. 원본과 대상의 같은 범위와 시점에서 PK 구간별 건수와 주요 값·합계를 대조하고, 전환 전에 지연 및 오류가 허용 범위인지 확인하겠습니다.</p></blockquote>
+            <dl class="answers"><div><dt>핵심 개념</dt><dd>복사한 행 수가 맞아도 컬럼 값, 소수 정밀도, 시간대, collation이 다를 수 있다. 전환 뒤 새 대상에 들어온 쓰기의 처리 방법이 롤백 가능성을 결정한다.</dd></div>
+              <div><dt>꼬리질문</dt><dd>LG CNS에서 직접 한 검증은? → 제출 자료에 적힌 복제·정합성·모니터링 구성과 당시 기억나는 검사만 답하고, 일반적인 전환·롤백 설계는 별도로 설명한다.</dd></div></dl>
+            <p class="question-sources"><a href="https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Validating.html">AWS DMS 데이터 검증</a></p>
+          </div>
+        </details>
+        <details class="role-question" id="role-question-8">
+          <summary>백업·복원 기능을 DBaaS로 만든다면 어떤 테스트가 필요할까요?</summary>
+          <div class="question-body">
+            <blockquote><p>API 요청을 받아 작업 ID를 만들고, 대기·진행·성공·실패 상태를 조회할 수 있게 하겠습니다. 정상 복원뿐 아니라 중복 요청, 타임아웃, 워커 중단, 권한 오류를 테스트하겠습니다. 완료 기준에는 복원된 DB가 연결되고 핵심 데이터가 맞는지도 넣겠습니다.</p></blockquote>
+            <dl class="answers"><div><dt>핵심 개념</dt><dd>타임아웃 뒤 같은 요청을 재실행할 때 기존 작업을 찾을 수 있게 멱등 키를 사용한다. 내부 재시도와 유저에게 보여주는 상태를 연결하고, 로그에 요청 ID·대상·실패 단계를 남긴다.</dd></div>
+              <div><dt>꼬리질문</dt><dd>API는 성공인데 접속이 안 되면? → 엔진 readiness, 엔드포인트, 네트워크 접근, 인증과 스키마 초기화를 단계별로 확인한다.</dd></div></dl>
+            <p class="question-sources"><a href="https://docs.kakaocloud.com/openapi/mysql">카카오클라우드 MySQL API</a></p>
+          </div>
+        </details>
+        <details class="role-question" id="role-question-9">
+          <summary>WAL, redo, undo, binlog는 각각 어디에 쓰이나요?</summary>
+          <div class="question-body">
+            <blockquote><p>PostgreSQL WAL과 InnoDB redo는 장애 뒤 변경을 재생하는 데 쓰입니다. InnoDB undo는 롤백과 이전 행 버전 조회에 쓰이고, MySQL binlog는 변경을 복제하거나 백업 뒤 시점 복구에 활용합니다.</p></blockquote>
+            <dl class="answers"><div><dt>핵심 개념</dt><dd>디스크가 차면 데이터 파일·인덱스·임시 파일과 로그를 나눈다. WAL이 늘면 아카이빙이 진행되는지와 복제 슬롯이 얼마나 보유하는지 본다. binlog는 보관 정책과 복제 소비 위치를 본다.</dd></div>
+              <div><dt>꼬리질문</dt><dd>왜 변경 로그를 먼저 기록하나요? → 변경 페이지가 디스크에 반영되기 전 장애가 나도 영속화한 로그를 바탕으로 복구하기 위해서다.</dd></div></dl>
+            <p class="question-sources"><a href="https://www.postgresql.org/docs/18/wal-intro.html">PostgreSQL WAL</a> · <a href="https://dev.mysql.com/doc/refman/8.4/en/innodb-redo-log.html">MySQL InnoDB redo</a> · <a href="https://dev.mysql.com/doc/refman/8.4/en/binary-log.html">MySQL binlog</a></p>
+          </div>
+        </details>
+      </section>
+      <section id="technical" aria-labelledby="technical-title">
+        <h2 id="technical-title">DB 기술 복습</h2>
+        <div class="table-region" role="region" aria-label="DB 개념과 답변 요지" tabindex="0"><table>
+<thead>
+<tr>
+<th>주제</th>
+<th>답변에서 이어갈 내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MVCC와 격리 수준</td>
+<td>MVCC는 여러 버전에서 트랜잭션이 볼 수 있는 버전을 정한다. PostgreSQL의 기본 READ COMMITTED에서 일반 SELECT는 문장마다 스냅샷을 얻는다. MySQL InnoDB의 기본 REPEATABLE READ에서는 첫 일관 읽기와 같은 스냅샷으로 이후 일반 읽기를 수행하고, 잠금 읽기의 동작은 따로 본다. 같은 격리 수준 이름도 제품과 읽기 종류를 함께 말한다.</td>
+</tr>
+<tr>
+<td>락 대기와 데드락</td>
+<td>락 대기는 다른 트랜잭션이 잠금을 풀 때까지 기다리는 상태다. 데드락은 대기 관계가 순환하는 상태다. 오래 열린 트랜잭션과 블로커, 잠금 순서를 보고, 재시도할 때 실패한 트랜잭션을 롤백한 뒤 다시 읽고 결정한다.</td>
+</tr>
+<tr>
+<td>느린 SQL</td>
+<td>영향 범위와 발생 시각을 확인하고, 애플리케이션 풀 대기·DB 락 대기·I/O·실제 SQL 시간을 나눠 본다. 실행 계획의 예상·실제 행 수, 스캔 범위, 버퍼를 같이 본다. PostgreSQL은 pg_stat_activity와 pg_blocking_pids, MySQL은 Performance Schema를 예로 들 수 있다.</td>
+</tr>
+<tr>
+<td>WAL·redo·undo·binlog</td>
+<td>PostgreSQL WAL과 InnoDB redo는 장애 후 변경 재생과 관련된다. InnoDB undo는 롤백과 이전 행 버전에 쓰인다. MySQL binlog는 복제와 백업 뒤 시점 복구에 쓴다.</td>
+</tr>
+<tr>
+<td>복제·HA·PITR</td>
+<td>인스턴스 장애라면 복제 지연과 허용 데이터 손실을 확인하고 대기 인스턴스로 전환할 수 있다. 잘못된 삭제도 복제될 수 있다. 삭제 복구에서는 백업과 로그를 써서 삭제 전 상태를 별도 DB에 복원하고, 정합성과 이후 정상 쓰기의 처리를 확인한다.</td>
+</tr>
+<tr>
+<td>DBaaS 자동화</td>
+<td>백업 요청을 받은 시점, 백업 완료, 실제 복원과 검증 완료의 상태를 구분한다. 같은 요청을 다시 받았을 때 기존 작업을 찾을 키를 두고, 시간 제한, 재시도, 로그, 실패 경로를 테스트한다.</td>
+</tr>
+</tbody>
+</table>
+<p>출처는 PostgreSQL과 MySQL의 동작 차이를 다시 확인할 때 참고한다. <a href="https://www.postgresql.org/docs/18/transaction-iso.html">PostgreSQL 트랜잭션 격리</a> · <a href="https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html">MySQL InnoDB 격리 수준</a> · <a href="https://www.postgresql.org/docs/18/using-explain.html">PostgreSQL 실행 계획</a> · <a href="https://www.postgresql.org/docs/18/continuous-archiving.html">PostgreSQL 시점 복구</a> · <a href="https://docs.kakaocloud.com/service/data-store/mysql/mysql-main">카카오클라우드 MySQL의 주요 개념</a></p>
+<h3>장애 상황을 말로 풀어보는 예</h3>
+<p><strong>“Primary는 살아 있는데 고객이 실수로 데이터를 삭제했습니다.”</strong></p>
+<blockquote>
+<p>삭제 범위와 커밋 시각을 먼저 확인하겠습니다. 삭제가 복제본에도 반영됐을 수 있어서, 백업과 로그로 해당 시점 직전까지 별도 인스턴스에 복원하겠습니다. 복원본의 대상 행과 키, 주요 값이 맞는지 확인한 뒤 삭제 후 정상적으로 들어온 쓰기를 어떻게 보존할지 정하겠습니다. 마지막으로 필요한 데이터를 병합하거나 서비스 연결을 전환한 뒤 애플리케이션에서 읽기와 쓰기를 확인하겠습니다.</p>
+</blockquote>
+<p>RPO는 허용 가능한 데이터 손실 시간, RTO는 복구까지 허용되는 시간이다. 지연을 설명할 때 번호를 외우기보다 이 두 조건이 승격과 복구 방법에 어떤 차이를 만드는지 말한다. <a href="https://docs.kakaocloud.com/service/data-store/mysql/how-to-guides/mysql-point-in-time-recovery">카카오클라우드 MySQL 시점 복원</a></p>
+</div>
+      </section>
+      <section id="intro" aria-labelledby="intro-title">
+        <h2 id="intro-title">자기소개 <span class="org">1,500자 이내 항목</span></h2>
+        <p class="intro">제출한 다섯 문단과 문장 11개를 순서대로 읽는다. 각 문장을 펼치면 주장하는 경험과 꼬리질문, 답변의 근거를 볼 수 있다.</p>
+        <div class="original" aria-label="제출 원문"><h3>제출 원문</h3>
+<p>저는 Python 기반 백엔드를 개발하며 작업 상태 관리와 데이터 정합성, 중단 후 복구를 다뤄 온 개발자입니다.</p>
+<p>비동기 작업과 에이전트 실행 흐름을 구현하면서 데이터를 일관되게 관리하고 실패 상황을 처리하는 일이 서비스의 신뢰성에 중요하다는 점을 배웠습니다. 이러한 경험을 데이터베이스 운영과 자동화로 확장하고자 카카오엔터프라이즈에 지원했습니다. SQL 운영부터 Managed Database 서비스 개발, 테스트와 클라우드 이전까지 다루는 환경에서 데이터베이스 전문성을 쌓고 싶습니다.</p>
+<p>최근 가장 의미 있었던 성과는 NC AI의 온톨로지 기반 업무 자동화 에이전트 PoC 개발과 인계에 참여한 경험입니다. 에이전트 실행과 사용자 승인, 작업 재개 및 접근 제어를 구현하고, 장기 실행 작업의 상태 관리와 복구·멱등성을 고려했습니다. OpenTelemetry 기반 로깅과 트레이싱을 통해 실행 과정도 확인할 수 있도록 했습니다.</p>
+<p>이 경험은 AI 에이전트 서비스를 동료들과 함께 만들어가며, 기능 구현뿐 아니라 실패·재시도·권한까지 고려하는 개발 기준을 갖추었다는 점에서 뜻깊었습니다. 오래 걸리는 작업이 중단됐을 때 다시 시작할 위치, 재실행 시 중복 처리 방지, 사용자별 결과 접근 범위를 고민하며 구현했습니다. 또한 PoC를 다음 단계에 인계하면서 구현 내용과 남은 검증 범위를 명확하게 전달하는 경험을 쌓았습니다.</p>
+<p>앞으로 데이터베이스의 트랜잭션과 복제, 백업·복구 원리를 더 깊이 익히고, 반복적인 운영 절차를 코드와 테스트로 정리해 자동화하는 엔지니어로 성장하고 싶습니다.</p>
+</div><div class="annotation-list">
+          <details class="annotation" id="intro-note-1" open>
+            <summary><span class="ordinal">01</span><span>Python 백엔드에서 다룬 상태와 정합성</span></summary>
+            <div class="annotation-body">
+              <blockquote class="sentence">저는 Python 기반 백엔드를 개발하며 작업 상태 관리와 데이터 정합성, 중단 후 복구를 다뤄 온 개발자입니다.</blockquote>
+              <p>세 가지 주장을 한 문장에 담았다. 상태 관리, 정합성, 복구를 각각 사례로 연결할 수 있어야 한다. 작업의 상태와 결과를 어디에 남겼는지가 출발점이다.</p>
+              <dl class="answers"><div><dt>꼬리질문</dt><dd>“데이터 정합성을 지킨 구체적인 사례 하나를 말씀해 주세요.”</dd></div>
+                <div><dt>말할 요지</dt><dd>Finder의 오래된 결과 거부나 VAETKI의 시안 버전 검사 중 하나를 고른다. 어떤 잘못된 쓰기가 가능했고, 최종 저장 시 어떤 조건을 확인했으며, 결과를 어떻게 검증했는지 말한다.</dd></div></dl>
+            </div>
+          </details>
+          <details class="annotation" id="intro-note-2">
+            <summary><span class="ordinal">02</span><span>서비스 신뢰성과 실패 경로</span></summary>
+            <div class="annotation-body">
+              <blockquote class="sentence">비동기 작업과 에이전트 실행 흐름을 구현하면서 데이터를 일관되게 관리하고 실패 상황을 처리하는 일이 서비스의 신뢰성에 중요하다는 점을 배웠습니다.</blockquote>
+              <p>신뢰성은 여기서 요청이 중단돼도 적용 여부를 알 수 있고, 다시 요청했을 때 같은 효과가 중복되지 않는 것을 뜻한다.</p>
+              <dl class="answers"><div><dt>꼬리질문</dt><dd>“실패를 어떤 기준으로 구분했고 무엇을 재시도했나요?”</dd></div>
+                <div><dt>말할 요지</dt><dd>작업 중단과 최종 알림 누락을 분리해 설명한다. 영속 상태가 남아 있으면 작업은 다시 이어갈 수 있고, 최종 상태가 이미 저장됐다면 클라이언트는 조회로 확인할 수 있다.</dd></div></dl>
+            </div>
+          </details>
+          <details class="annotation" id="intro-note-3">
+            <summary><span class="ordinal">03</span><span>DB 운영과 자동화로 이어지는 지원 이유</span></summary>
+            <div class="annotation-body">
+              <blockquote class="sentence">이러한 경험을 데이터베이스 운영과 자동화로 확장하고자 카카오엔터프라이즈에 지원했습니다.</blockquote>
+              <p>상태를 저장하는 애플리케이션을 만든 경험과, 그 저장소의 장애 대응·복구·운영 반복 작업을 다루려는 이유를 연결한다.</p>
+              <dl class="answers"><div><dt>꼬리질문</dt><dd>“백엔드에서 DB 운영으로 직무를 넓히려는 이유가 무엇인가요?”</dd></div>
+                <div><dt>말할 요지</dt><dd>작업 상태가 신뢰를 얻으려면 DB의 데이터 보존과 복원까지 확인할 수 있어야 한다는 문제의식으로 시작한다. LG CNS 이전 PoC와 Python 자동화 역량을 그 다음에 연결한다.</dd></div></dl>
+            </div>
+          </details>
+          <details class="annotation" id="intro-note-4">
+            <summary><span class="ordinal">04</span><span>관리형 DB에서 배우고 기여하고 싶은 일</span></summary>
+            <div class="annotation-body">
+              <blockquote class="sentence">SQL 운영부터 Managed Database 서비스 개발, 테스트와 클라우드 이전까지 다루는 환경에서 데이터베이스 전문성을 쌓고 싶습니다.</blockquote>
+              <p>SQL 운영, 관리형 DB의 기능과 테스트, 클라우드 이전이 어느 지점에서 만나는지를 설명할 문장이다.</p>
+              <dl class="answers"><div><dt>꼬리질문</dt><dd>“관리형 DB의 업무 중 가장 먼저 다뤄보고 싶은 것은 무엇인가요?”</dd></div>
+                <div><dt>말할 요지</dt><dd>백업·복원 검증처럼 구체적인 업무 하나를 고른다. 백업 성공, 지정한 시점의 복원, 복원본의 읽기·쓰기와 데이터 확인을 말한다. 카카오클라우드 MySQL의 시점 복원이 신규 인스턴스 그룹을 생성한다는 공개 문서를 참고할 수 있다.</dd></div></dl>
+            </div>
+          </details>
+          <details class="annotation" id="intro-note-5">
+            <summary><span class="ordinal">05</span><span>가장 의미 있었던 PoC와 개인 기여</span></summary>
+            <div class="annotation-body">
+              <blockquote class="sentence">최근 가장 의미 있었던 성과는 NC AI의 온톨로지 기반 업무 자동화 에이전트 PoC 개발과 인계에 참여한 경험입니다.</blockquote>
+              <p>소개서에서 가장 중요하게 배치한 사례다. 서비스가 풀려던 문제, 자신이 맡은 구간, 팀에 인계한 결과를 짧게 이어야 한다.</p>
+              <dl class="answers"><div><dt>꼬리질문</dt><dd>“온톨로지 기반 PoC에서 본인이 맡은 일은 어디부터 어디까지였나요?”</dd></div>
+                <div><dt>말할 요지</dt><dd>제품 API, 권한, 지식화 작업 처리와 상태·결과 연동을 설명한다. 지식 추출과 그래프는 KB Core와 연동한 범위이며, 본인이 개발·인계에 참여한 PoC의 범위로 말한다.</dd></div></dl>
+            </div>
+          </details>
+          <details class="annotation" id="intro-note-6">
+            <summary><span class="ordinal">06</span><span>실행·승인·재개·접근 제어</span></summary>
+            <div class="annotation-body">
+              <blockquote class="sentence">에이전트 실행과 사용자 승인, 작업 재개 및 접근 제어를 구현하고, 장기 실행 작업의 상태 관리와 복구·멱등성을 고려했습니다.</blockquote>
+              <p>기능을 나열한 문장이다. 승인 대기와 작업 중단처럼 하나의 시나리오를 택하면 상태, 권한, 멱등성의 관계를 보여줄 수 있다.</p>
+              <dl class="answers"><div><dt>꼬리질문</dt><dd>“승인 대기 상태에서 서비스가 중단되면 어떤 정보가 있어야 재개할 수 있나요?”</dd></div>
+                <div><dt>말할 요지</dt><dd>세션·작업을 식별하는 키, 현재 단계와 적용 이력, 승인 상태, 재개 권한이 왜 필요한지 설명한다. 실제 스키마나 재개 조건을 물으면 구현에서 확인한 필드만 구체화한다.</dd></div></dl>
+            </div>
+          </details>
+          <details class="annotation" id="intro-note-7">
+            <summary><span class="ordinal">07</span><span>OpenTelemetry로 무엇을 볼 수 있었나</span></summary>
+            <div class="annotation-body">
+              <blockquote class="sentence">OpenTelemetry 기반 로깅과 트레이싱을 통해 실행 과정도 확인할 수 있도록 했습니다.</blockquote>
+              <p>관측을 했다는 표현에는 수집 기술과 그 정보로 추적한 실행 경로가 같이 들어간다.</p>
+              <dl class="answers"><div><dt>꼬리질문</dt><dd>“어떤 요청을 어떤 단위로 추적했나요?”</dd></div>
+                <div><dt>말할 요지</dt><dd>서비스 요청부터 모델·도구 호출까지 같은 문맥에서 실행을 볼 수 있게 연결한 일을 말한다. 트레이스는 호출 단계, 로그는 해당 단계에서 남긴 사건, 메트릭은 집계된 변화를 확인하는 예로 설명한다.</dd></div></dl>
+            </div>
+          </details>
+          <details class="annotation" id="intro-note-8">
+            <summary><span class="ordinal">08</span><span>실패·재시도·권한을 함께 본 개발 기준</span></summary>
+            <div class="annotation-body">
+              <blockquote class="sentence">이 경험은 AI 에이전트 서비스를 동료들과 함께 만들어가며, 기능 구현뿐 아니라 실패·재시도·권한까지 고려하는 개발 기준을 갖추었다는 점에서 뜻깊었습니다.</blockquote>
+              <p>협업에서 무엇을 배웠는지 묻는 문장이다. 대표적인 설계 결정 한 건과 담당 경계를 설명하면 구체적이다.</p>
+              <dl class="answers"><div><dt>꼬리질문</dt><dd>“협업하면서 실패 처리 기준을 어떻게 맞췄나요?”</dd></div>
+                <div><dt>말할 요지</dt><dd>FE·BFF·KB Service·Core의 API 계약과 응답 모델을 대조하고, 화면에 표시되는 작업 상태와 최종 조회가 이어지게 맞춘 사례를 사용한다.</dd></div></dl>
+            </div>
+          </details>
+          <details class="annotation" id="intro-note-9">
+            <summary><span class="ordinal">09</span><span>다시 시작할 위치와 중복 반영을 막는 기준</span></summary>
+            <div class="annotation-body">
+              <blockquote class="sentence">오래 걸리는 작업이 중단됐을 때 다시 시작할 위치, 재실행 시 중복 처리 방지, 사용자별 결과 접근 범위를 고민하며 구현했습니다.</blockquote>
+              <p>재개와 멱등성, 접근 제어를 하나의 요청이 다시 들어오는 상황으로 설명한다.</p>
+              <dl class="answers"><div><dt>꼬리질문</dt><dd>“이미 반영된 작업이 다시 도착하면 코드가 무엇을 확인하나요?”</dd></div>
+                <div><dt>말할 요지</dt><dd>같은 업무 요청을 식별하고 영속 상태와 적용 이력을 조회한다. 같은 효과를 다시 쓸지 판정한 뒤 요청 주체가 해당 세션과 결과에 접근할 권한도 확인한다. 키 구성은 기억나는 범위에서 답한다.</dd></div></dl>
+            </div>
+          </details>
+          <details class="annotation" id="intro-note-10">
+            <summary><span class="ordinal">10</span><span>인계할 때 전달한 내용과 남은 검증</span></summary>
+            <div class="annotation-body">
+              <blockquote class="sentence">또한 PoC를 다음 단계에 인계하면서 구현 내용과 남은 검증 범위를 명확하게 전달하는 경험을 쌓았습니다.</blockquote>
+              <p>완료 상태와 검증 범위를 분명히 했다는 주장이다. 구현 경계와 후속 검증을 함께 말한다.</p>
+              <dl class="answers"><div><dt>꼬리질문</dt><dd>“인계하면서 완료됐다고 판단한 범위는 무엇이었나요?”</dd></div>
+                <div><dt>말할 요지</dt><dd>PoC에서 연결한 요청·작업 상태·재개·결과 조회 흐름을 설명한다. 남은 검증 범위를 실제 기억에 따라 말하고, Finder의 R0 회귀 검증은 별도 프로젝트의 결과로 둔다.</dd></div></dl>
+            </div>
+          </details>
+          <details class="annotation" id="intro-note-11">
+            <summary><span class="ordinal">11</span><span>트랜잭션·복제·복구와 코드화</span></summary>
+            <div class="annotation-body">
+              <blockquote class="sentence">앞으로 데이터베이스의 트랜잭션과 복제, 백업·복구 원리를 더 깊이 익히고, 반복적인 운영 절차를 코드와 테스트로 정리해 자동화하는 엔지니어로 성장하고 싶습니다.</blockquote>
+              <p>앞으로 다룰 운영 업무에 대한 관심이다. 사고 시 어떻게 검증할지 하나의 절차로 말하면 학습 방향이 명확해진다.</p>
+              <dl class="answers"><div><dt>꼬리질문</dt><dd>“DB 운영 업무 하나를 코드와 테스트로 정리한다면 무엇부터 하겠어요?”</dd></div>
+                <div><dt>말할 요지</dt><dd>백업 복원을 예로 들 수 있다. 복원 가능한 시점을 확인하고 별도 대상에 복원한 뒤 스키마·주요 값·앱 연결을 검사한다. 실행 ID, 실패 로그와 재시도 기준을 남기는 흐름을 설명한다.</dd></div></dl>
+            </div>
+          </details></div>
+      </section>
+      <section id="projects" aria-labelledby="projects-title">
+        <h2 id="projects-title">프로젝트 경력 <span class="org">1,000자 이내 항목</span></h2>
+        <p class="intro">제출한 세 프로젝트의 원문 전체와 문장 14개의 분석이다.</p>
+
+    <section id="agent" class="project">
+      <h3>온톨로지 기반 업무 자동화 PoC <span class="org">NC AI</span></h3>
+      <div class="original" aria-label="제출 원문"><h3>제출 원문</h3>
+<p>메일·문서의 지식을 업무와 근거 기반 응답으로 연결하는 PoC에서 지식 서비스의 API·권한·작업 처리와 제품 연동을 담당했습니다. 요청 접수부터 영속 상태 저장, 재시도·결과 조회까지 연결하고, 작업 상태와 적용 이력을 보존해 중단·메시지 재전달에 대응했습니다. 멱등 처리와 재실행 경로를 구현하고, 상태 Outbox로 저장 상태와 전달 이벤트를 연결했습니다. API 계약과 응답 모델을 대조해 상태를 맞췄으며, 마지막 이벤트가 누락돼도 최종 결과를 조회하도록 했습니다. PostgreSQL·DBOS 기반 세션 관리, 사용자별 접근 격리와 승인 흐름을 구현하고 OpenTelemetry 로깅·트레이싱을 적용했습니다. 작업 재개부터 화면의 결과 확인까지 연결하고 PoC 개발·인계에 참여했습니다.</p>
+</div><div class="annotation-list">
+          <details class="annotation" id="agent-note-1" open>
+            <summary><span class="ordinal">01</span><span>지식 서비스 API와 제품 통합</span></summary>
+            <div class="annotation-body">
+              <blockquote class="sentence">메일·문서의 지식을 업무와 근거 기반 응답으로 연결하는 PoC에서 지식 서비스의 API·권한·작업 처리와 제품 연동을 담당했습니다.</blockquote>
+              <p>업무 결과를 노출하는 API, 호출자의 권한, 비동기 지식화 작업이 개인 담당 범위다.</p>
+              <dl class="answers"><div><dt>꼬리질문</dt><dd>“메일·문서 입력이 사용자에게 보이기까지 어디를 구현했나요?”</dd></div>
+                <div><dt>말할 요지</dt><dd>요청 접수와 권한을 확인한 뒤 작업을 추적하고 결과를 조회하는 제품 경계를 그린다. 지식 추출·그래프 알고리즘은 KB Core와 연동한 부분으로 설명한다.</dd></div></dl>
+            </div>
+          </details>
+          <details class="annotation" id="agent-note-2">
+            <summary><span class="ordinal">02</span><span>작업 상태와 적용 이력의 역할</span></summary>
+            <div class="annotation-body">
+              <blockquote class="sentence">요청 접수부터 영속 상태 저장, 재시도·결과 조회까지 연결하고, 작업 상태와 적용 이력을 보존해 중단·메시지 재전달에 대응했습니다.</blockquote>
+              <p>작업 상태는 현재 위치를 알려주고, 적용 이력은 어떤 효과가 이미 반영됐는지 확인하게 한다.</p>
+              <dl class="answers"><div><dt>꼬리질문</dt><dd>“워커가 결과를 저장하고 바로 중단되면 무엇을 확인하나요?”</dd></div>
+                <div><dt>말할 요지</dt><dd>새 실행에서 작업 ID로 영속 상태를 읽고 이전 적용 여부를 확인한다. 어떤 단계부터 재개할지는 상태와 단계의 재실행 가능성을 보고 판단한다.</dd></div></dl>
+            </div>
+          </details>
+          <details class="annotation" id="agent-note-3">
+            <summary><span class="ordinal">03</span><span>멱등 처리·재실행·상태 Outbox</span></summary>
+            <div class="annotation-body">
+              <blockquote class="sentence">멱등 처리와 재실행 경로를 구현하고, 상태 Outbox로 저장 상태와 전달 이벤트를 연결했습니다.</blockquote>
+              <p>세 항목의 목적을 분리해 말한다. 멱등은 동일 요청 재실행의 효과, 재실행은 이어갈 경로, Outbox는 상태와 전달 이벤트의 연결에 관한 것이다.</p>
+              <dl class="answers"><div><dt>꼬리질문</dt><dd>“Outbox 이벤트가 한 번 더 전달되면 어떻게 되나요?”</dd></div>
+                <div><dt>말할 요지</dt><dd>발행과 저장 사이의 실패를 Outbox가 다루지만 메시지 재전달은 여전히 가능하다. 일반 설계에서는 이벤트 식별자와 소비자 멱등 처리를 함께 본다. 실제 저장·발행 경계는 확인한 구현대로 답한다.</dd></div></dl>
+            </div>
+          </details>
+          <details class="annotation" id="agent-note-4">
+            <summary><span class="ordinal">04</span><span>API 계약과 최종 상태 조회</span></summary>
+            <div class="annotation-body">
+              <blockquote class="sentence">API 계약과 응답 모델을 대조해 상태를 맞췄으며, 마지막 이벤트가 누락돼도 최종 결과를 조회하도록 했습니다.</blockquote>
+              <p>실시간 이벤트를 놓친 상황에서 영속 상태를 조회할 수 있게 한 사례다. 컴포넌트마다 상태 이름이나 완료 조건이 달라지는 문제도 연결할 수 있다.</p>
+              <dl class="answers"><div><dt>꼬리질문</dt><dd>“마지막 이벤트 없이도 사용자가 완료를 어떻게 알 수 있었나요?”</dd></div>
+                <div><dt>말할 요지</dt><dd>화면이 상태·결과 조회 경로를 사용해 서버의 최종 상태를 다시 읽었다는 점을 먼저 답한다. 상태 모델은 FE·BFF·KB Service·Core의 API와 응답 모델을 대조해 맞춘 일을 이야기한다.</dd></div></dl>
+            </div>
+          </details>
+          <details class="annotation" id="agent-note-5">
+            <summary><span class="ordinal">05</span><span>PostgreSQL·DBOS 세션과 승인·관측</span></summary>
+            <div class="annotation-body">
+              <blockquote class="sentence">PostgreSQL·DBOS 기반 세션 관리, 사용자별 접근 격리와 승인 흐름을 구현하고 OpenTelemetry 로깅·트레이싱을 적용했습니다.</blockquote>
+              <p>세션과 메모리·이벤트를 보존하는 계층, 누가 그 상태를 읽고 변경할 수 있는지, 요청을 어떻게 관찰하는지가 함께 나온다.</p>
+              <dl class="answers"><div><dt>꼬리질문</dt><dd>“사용자별 접근 범위는 어떤 기준으로 확인했나요?”</dd></div>
+                <div><dt>말할 요지</dt><dd>인증된 사용자와 실행·세션의 소유권을 확인해 읽기와 승인 범위를 제한한 일을 말한다. 요청 추적은 OpenTelemetry 문맥으로 이어서 설명할 수 있다.</dd></div></dl>
+            </div>
+          </details>
+          <details class="annotation" id="agent-note-6">
+            <summary><span class="ordinal">06</span><span>PoC 결과와 인계</span></summary>
+            <div class="annotation-body">
+              <blockquote class="sentence">작업 재개부터 화면의 결과 확인까지 연결하고 PoC 개발·인계에 참여했습니다.</blockquote>
+              <p>최종 결과가 사용자 화면에 이르는 업무 흐름을 구현하고 다음 단계에 넘긴 경험이다.</p>
+              <dl class="answers"><div><dt>꼬리질문</dt><dd>“작업을 다시 시작한 뒤 정상 완료됐는지는 무엇으로 확인했나요?”</dd></div>
+                <div><dt>말할 요지</dt><dd>승인·재개 경로에서 영속 상태와 화면의 결과 조회가 일치하는지 설명한다. 말할 수 있는 실제 검증 조건과 인계 내용을 중심으로 답하고 성공률이나 처리량 수치는 확인된 값이 있을 때 사용한다.</dd></div></dl>
+            </div>
+          </details></div>
+    </section>
+
+    <section id="banner" class="project">
+      <h3>VAETKI Commerce 배너 백엔드 <span class="org">NC AI</span></h3>
+      <div class="original" aria-label="제출 원문"><h3>제출 원문</h3>
+<p>상품 이미지와 대화형 요청으로 배너를 생성·조회·편집하는 기능의 API부터 AI 연동, 결과 저장·알림까지 담당했습니다. FastAPI의 요청 접수와 Redis·Celery 워커의 AI 실행을 분리하고 작업 ID로 상태를 추적했습니다. MongoDB 시안별 잠금과 버전 조건 갱신으로 동시 편집을 제어하고, 성공·예외 종료 경로에서 잠금을 정리했습니다. 이미지 생성과 썸네일 처리를 구분해 부분 실패 시 저장된 시안과 유효한 이미지 참조를 보존하고 재시도하도록 했습니다. 외부 크레딧은 확정 시작 전 실패에만 예약 취소를 시도하고, 확정 후 예외와 취소 실패는 별도로 기록했습니다. Jenkins·Helm·Argo CD로 Dev/RC 배포를 자동화했습니다.</p>
+</div><div class="annotation-list">
+          <details class="annotation" id="banner-note-1" open>
+            <summary><span class="ordinal">01</span><span>배너 기능의 담당 범위</span></summary>
+            <div class="annotation-body">
+              <blockquote class="sentence">상품 이미지와 대화형 요청으로 배너를 생성·조회·편집하는 기능의 API부터 AI 연동, 결과 저장·알림까지 담당했습니다.</blockquote>
+              <p>제출 문장에 담긴 범위는 Commerce의 배너 기능이다. 요청, AI 호출, 결과 저장, 사용자 알림의 경계를 시간 순으로 그린다.</p>
+              <dl class="answers"><div><dt>꼬리질문</dt><dd>“배너를 생성하면 서버와 워커에서 어떤 일이 일어나나요?”</dd></div>
+                <div><dt>말할 요지</dt><dd>FastAPI가 요청을 받고 작업 ID를 만든다. 워커가 AI 처리를 수행하고 저장된 결과를 기반으로 화면에 알림이 전달되는 순서로 설명한다.</dd></div></dl>
+            </div>
+          </details>
+          <details class="annotation" id="banner-note-2">
+            <summary><span class="ordinal">02</span><span>요청 처리와 Redis·Celery 워커 분리</span></summary>
+            <div class="annotation-body">
+              <blockquote class="sentence">FastAPI의 요청 접수와 Redis·Celery 워커의 AI 실행을 분리하고 작업 ID로 상태를 추적했습니다.</blockquote>
+              <p>HTTP 요청 수명보다 오래 걸리는 작업을 독립 실행하고, 요청은 작업 ID로 이후 상태를 조회·추적하게 한 설계다.</p>
+              <dl class="answers"><div><dt>꼬리질문</dt><dd>“HTTP 요청 안에서 작업하지 않은 이유와 중복 전달 시 대응은 뭔가요?”</dd></div>
+                <div><dt>말할 요지</dt><dd>요청 응답과 느린 처리를 분리한 이유를 먼저 답한다. 작업 ID와 저장 상태, 최종 시안 버전 검사로 실행 흐름을 추적하고, 워커 재전달이 발생할 수 있음을 설명한다.</dd></div></dl>
+            </div>
+          </details>
+          <details class="annotation" id="banner-note-3">
+            <summary><span class="ordinal">03</span><span>MongoDB 잠금과 버전 조건의 차이</span></summary>
+            <div class="annotation-body">
+              <blockquote class="sentence">MongoDB 시안별 잠금과 버전 조건 갱신으로 동시 편집을 제어하고, 성공·예외 종료 경로에서 잠금을 정리했습니다.</blockquote>
+              <p>작업 잠금은 시작 단계의 동시 실행을 제어하고, 버전 조건은 완료 단계의 오래된 쓰기를 막는 데 도움이 된다. 작업 잠금의 저장소는 MongoDB다.</p>
+              <dl class="answers"><div><dt>꼬리질문</dt><dd>“잠금이 있는데 왜 최종 저장에서 버전을 다시 확인했나요?”</dd></div>
+                <div><dt>말할 요지</dt><dd>같은 시안을 동시에 편집하는 요청의 실행을 제한하는 것과 완료 결과가 여전히 최신 입력에 해당하는지 확인하는 것을 구분한다. 성공·예외 경로에서 잠금을 정리한 범위도 말한다.</dd></div></dl>
+            </div>
+          </details>
+          <details class="annotation" id="banner-note-4">
+            <summary><span class="ordinal">04</span><span>썸네일 실패와 기존 참조 보존</span></summary>
+            <div class="annotation-body">
+              <blockquote class="sentence">이미지 생성과 썸네일 처리를 구분해 부분 실패 시 저장된 시안과 유효한 이미지 참조를 보존하고 재시도하도록 했습니다.</blockquote>
+              <p>여러 후처리 중 일부가 실패해도 정상 저장된 시안이나 기존에 표시할 수 있는 이미지 참조를 보존했다.</p>
+              <dl class="answers"><div><dt>꼬리질문</dt><dd>“이미지 생성은 성공하고 썸네일 생성은 실패하면 사용자에게 무엇이 남나요?”</dd></div>
+                <div><dt>말할 요지</dt><dd>생성 결과와 썸네일을 구분하고, 유효성을 확인한 참조만 바꾼다. 남아 있는 시안과 실패한 처리 상태, 그 단계의 재시도 경로를 각각 설명한다.</dd></div></dl>
+            </div>
+          </details>
+          <details class="annotation" id="banner-note-5">
+            <summary><span class="ordinal">05</span><span>외부 크레딧 확정 중 실패</span></summary>
+            <div class="annotation-body">
+              <blockquote class="sentence">외부 크레딧은 확정 시작 전 실패에만 예약 취소를 시도하고, 확정 후 예외와 취소 실패는 별도로 기록했습니다.</blockquote>
+              <p>외부 시스템 오류는 호출의 실패와 실제 거래 상태를 구분해서 봐야 한다. 확정 요청을 보낸 뒤 응답이 끊기면 반영됐을 가능성이 있다.</p>
+              <dl class="answers"><div><dt>꼬리질문</dt><dd>“크레딧 확정 요청이 타임아웃이면 왜 바로 취소하지 않았나요?”</dd></div>
+                <div><dt>말할 요지</dt><dd>확정 시작 전에는 예약 취소를 시도했다. 이후 예외는 거래 ID와 상태를 남겨 후속 확인이 가능하게 했다. 본인이 구현한 것은 API 연동과 상태 처리다.</dd></div></dl>
+            </div>
+          </details>
+          <details class="annotation" id="banner-note-6">
+            <summary><span class="ordinal">06</span><span>Jenkins·Helm·Argo CD에서 맡은 범위</span></summary>
+            <div class="annotation-body">
+              <blockquote class="sentence">Jenkins·Helm·Argo CD로 Dev/RC 배포를 자동화했습니다.</blockquote>
+              <p>배포를 통해 어떤 개발·릴리스 후보 환경을 맡았는지 확인하는 문장이다.</p>
+              <dl class="answers"><div><dt>꼬리질문</dt><dd>“세 도구가 각각 어디에 쓰였고 본인이 고친 부분은 무엇인가요?”</dd></div>
+                <div><dt>말할 요지</dt><dd>Jenkins의 파이프라인, Helm의 Kubernetes 배포 설정, Argo CD의 선언 상태 동기화를 각 역할로 설명한다. 실제로 작성하거나 수정한 DEV·RC 배포 범위를 개인 기여로 말한다.</dd></div></dl>
+            </div>
+          </details></div>
+    </section>
+
+    <section id="migration" class="project">
+      <h3>DB 이전·인프라 자동화 PoC <span class="org">LG CNS 인턴</span></h3>
+      <div class="original" aria-label="제출 원문"><h3>제출 원문</h3>
+<p>클라우드 아키텍트 모의업무에서 AWS DMS·RDS 기반 데이터베이스 이전과 Terraform 기반 인프라 자동화 PoC를 수행했습니다. 이전 과정의 데이터 복제·정합성과 모니터링 구성을 검증했습니다.</p>
+</div><div class="annotation-list">
+          <details class="annotation" id="migration-note-1" open>
+            <summary><span class="ordinal">01</span><span>인턴 모의업무의 이관과 IaC</span></summary>
+            <div class="annotation-body">
+              <blockquote class="sentence">클라우드 아키텍트 모의업무에서 AWS DMS·RDS 기반 데이터베이스 이전과 Terraform 기반 인프라 자동화 PoC를 수행했습니다.</blockquote>
+              <p>AWS DMS·RDS 데이터 이전과 Terraform 기반 구성 자동화는 인턴 기간에 수행한 PoC다.</p>
+              <dl class="answers"><div><dt>꼬리질문</dt><dd>“어떤 구성으로 이전했고 Terraform으로 무엇을 만들었나요?”</dd></div>
+                <div><dt>말할 요지</dt><dd>DMS를 통한 이전, RDS 대상 환경, Terraform으로 다룬 구성을 기억하는 단위에서 말한다. 소스·대상 엔진, 네트워크, 리소스 목록의 세부는 당시 기록이나 기억으로 확인한다.</dd></div></dl>
+            </div>
+          </details>
+          <details class="annotation" id="migration-note-2">
+            <summary><span class="ordinal">02</span><span>복제·정합성과 모니터링의 검증</span></summary>
+            <div class="annotation-body">
+              <blockquote class="sentence">이전 과정의 데이터 복제·정합성과 모니터링 구성을 검증했습니다.</blockquote>
+              <p>이전 작업이 돌았다는 사실과 대상 데이터가 맞다는 사실은 각각 확인해야 한다. 지원서에는 복제·정합성과 모니터링 구성을 검증했다고 적었다.</p>
+              <dl class="answers"><div><dt>꼬리질문</dt><dd>“정합성을 어떤 값으로 확인했고 이관이 끝났다는 것을 어떻게 판정했나요?”</dd></div>
+                <div><dt>말할 요지</dt><dd>당시 실제로 본 지표와 비교 결과를 먼저 답한다. 후속으로 ‘지금 설계한다면’ 초기 적재·CDC 위치, PK 범위별 건수·주요 금액·샘플 값, 지연과 오류, 전환·롤백 기준을 구체화한다.</dd></div></dl>
+            </div>
+          </details></div>
+    </section>
+
+      </section>
+      <section id="career" aria-labelledby="career-title">
+        <h2 id="career-title">경력·활동 항목</h2>
+        <div class="original" aria-label="경력사항 원문"><h3>경력사항 원문</h3>
+<p>총 1년 1개월 (제출 화면 표기)</p>
+<h3>주식회사 엔씨에이아이</h3>
+<p>2026.02–2026.11 · 10개월 · 계약직 · 에이전트 플랫폼 팀원</p>
+<p>AI 커머스 SaaS와 에이전트 플랫폼의 백엔드 개발</p>
+<ul>
+<li>FastAPI·Celery 기반 AI 이미지 생성 API와 비동기 작업 처리, MongoDB 작업 상태 및 데이터 정합성 관리</li>
+<li>온톨로지 기반 업무 자동화 에이전트의 실행·승인·작업 재개·접근 제어 구현 및 PoC 개발·인계 참여</li>
+<li>PostgreSQL 기반 데이터 처리와 작업 상태 관리, 동시성 및 오래된 결과 반영 방지</li>
+<li>OpenTelemetry 기반 로깅·트레이싱과 개발·릴리스 후보 환경 배포 자동화</li>
+</ul>
+<h3>(주)엘지씨엔에스</h3>
+<p>2023.06–2023.08 · 3개월 · 인프라 아키텍처 인턴</p>
+<p>클라우드 아키텍트 모의업무에서 AWS DMS·RDS 기반 데이터 이전과 Terraform 기반 인프라 자동화 PoC 수행</p>
+</div>
+        <ul class="sublist"><li><h4>NC AI — FastAPI·Celery, MongoDB</h4><p>HTTP 접수·워커 실행·저장·알림의 경로와 MongoDB 시안 잠금·버전 조건을 연결한다.</p><a href="#banner">연결된 설명 보기</a></li><li><h4>NC AI — Agent 실행·승인·재개·접근 제어</h4><p>세션 소유권, 사용자의 승인, 상태 재개, PoC 인계에서 본인 역할을 설명한다.</p><a href="#agent">연결된 설명 보기</a></li><li><h4>NC AI — PostgreSQL 정합성과 늦은 결과</h4><p>포트폴리오의 Finder가 근거다. 검토 상태 반영 때의 행 잠금과 실행/판정 입력 버전의 차이를 말한다. 웹·API 회귀 검증은 합성 문서와 고정 Agent 응답을 썼다.</p><a href="#talk">연결된 설명 보기</a></li><li><h4>NC AI — 관측과 배포 자동화</h4><p>추적 문맥을 연결한 지점과 DEV·RC에서 맡은 작업을 각각 한 문장으로 정리한다.</p><a href="#agent-note-5">연결된 설명 보기</a></li><li><h4>LG CNS — AWS DMS·RDS와 Terraform</h4><p>인턴 모의업무에서 직접 확인한 복제·정합성·모니터링 사례와 IaC 역할을 준비한다.</p><a href="#migration">연결된 설명 보기</a></li></ul>
+        <div class="original" aria-label="어학·자격·활동 원문"><h3>어학·자격·활동 원문</h3>
+<ul>
+<li><strong>공인외국어시험</strong> — TOEIC Speaking Test 영어, 2026.03, IM2</li>
+<li><strong>자격증</strong> — AWS Certified AI Practitioner, AWS, 2026.09</li>
+<li><strong>수상경력</strong> — NE:XT CONTEST 금상, 고려대학교 정보대학, 2025.05. 실시간 음성 기반 AI 소개팅 코칭 서비스 ‘Rendi’를 개발해 NE:XT CONTEST에서 금상 수상. FastAPI·WebSocket 기반 백엔드 개발과 음성·AI 서비스 연동 및 GCP 배포를 담당했습니다.</li>
+<li><strong>학내외활동</strong> — Google Developer Groups on Campus 고려대학교, 동아리활동, 운영진·Backend &amp; AI Core Member, 2022.09–2025.08. AI 세미나와 실습 프로젝트, AWS·GCP 클라우드 워크숍을 기획·운영하고 커뮤니티 웹사이트와 AI 서비스 개발에 참여했습니다.</li>
+<li><strong>봉사활동</strong> — 미제출</li>
+<li><strong>교육이수사항</strong> — 삼성SDS대학생알고리즘특강, 삼성SDS, 2025.02. 알고리즘 이론 및 문제 해결 실습 80시간 이수</li>
+</ul>
+</div>
+        <ul class="sublist"><li><h4>NE:XT CONTEST 금상과 Rendi</h4><p>팀 수상 배경을 먼저 밝히고, FastAPI·WebSocket 음성 처리와 AI 서비스 연동, GCP 배포 중 직접 한 일을 설명한다. 실시간 연결의 세션 경계나 오류 처리 사례 하나를 고른다.</p></li><li><h4>GDG on Campus 고려대학교</h4><p>AI 세미나·클라우드 워크숍 운영과 커뮤니티 웹·AI 서비스 개발에서 담당한 일을 하나씩 예로 든다. 협업 질문에서는 요구를 기술 과제로 좁힌 경험을 말한다.</p></li><li><h4>삼성SDS 알고리즘 특강</h4><p>80시간 수료는 기록대로 설명한다. 자료구조나 알고리즘을 구체적으로 묻는 경우 자신이 설명할 수 있는 문제에서 선택 이유와 비용을 말한다.</p></li><li><h4>어학 점수와 AWS 자격</h4><p>TOEIC Speaking IM2와 AWS Certified AI Practitioner는 제출한 성취다. AWS의 실제 사용 경험은 DMS·RDS 이전 PoC 또는 확인된 배포 사례와 연결해 설명한다.</p></li></ul>
+      </section>
+      <section id="practice" aria-labelledby="practice-title">
+        <h2 id="practice-title">연습과 접속 준비</h2>
+        <ol>
+<li><strong>10분</strong> — 자기소개와 지원 동기를 각 45초 정도로 한 번, 키워드만 보고 한 번 말한다.</li>
+<li><strong>20분</strong> — 프로젝트 한 장의 9개를 훑고 각각 맡은 일을 한 문장으로 말한다. 자소서 사례와 Finder에서 질문을 하나씩 골라 더 깊게 답해본다. “잠금과 버전 검사가 각각 해결한 건 무엇인가요?”, “이전 뒤 무엇으로 정합성을 확인했나요?”, “알림이 누락됐을 때 사용자는 결과를 어떻게 확인했나요?”</li>
+<li><strong>10분</strong> — 락 대기 진단, 복원과 장애 전환의 차이, 안전한 이관을 각각 30초로 정리한다.</li>
+<li><strong>5분</strong> — 통화 앱에서 마이크와 오디오 출력을 확인하고 통화 중에 볼 요약만 열어둔다.</li>
+</ol>
+<p>마지막에 팀의 업무를 물을 수 있다면 “신규 입사자가 처음 맡는 DB 운영이나 자동화 과제는 어떤 범위이고, 잘 수행했다는 것은 어떤 결과로 확인하나요?”를 준비한다.</p>
+
+      </section>
+    </main>
+  </div>
+  <footer class="wrap">카카오엔터프라이즈 Database Engineer · 면접 복습</footer>
+  <script>
+    const annotations = [...document.querySelectorAll("details.annotation")];
+    const jobItems = [...document.querySelectorAll("details.job-item")];
+    const toggleJobItems = document.getElementById("toggle-job-items");
+    function updateJobToggle() {
+      toggleJobItems.textContent = jobItems.every(item => item.open) ? "공고 12항목 모두 접기" : "공고 12항목 모두 펼치기";
+    }
+    toggleJobItems.addEventListener("click", () => {
+      const open = !jobItems.every(item => item.open);
+      jobItems.forEach(item => { item.open = open; });
+      updateJobToggle();
+    });
+    jobItems.forEach(item => item.addEventListener("toggle", updateJobToggle));
+    document.getElementById("expand").addEventListener("click", () => {
+      annotations.forEach(note => { note.open = true; });
+    });
+    document.getElementById("collapse").addEventListener("click", () => {
+      annotations.forEach(note => { note.open = false; });
+    });
+    document.getElementById("print-sheet").addEventListener("click", () => {
+      document.body.classList.add("print-sheet");
+      window.print();
+    });
+    document.getElementById("print").addEventListener("click", () => window.print());
+    const printable = [...jobItems, ...annotations, ...document.querySelectorAll("details.role-question, details.transfer")];
+    let printState;
+    addEventListener("beforeprint", () => {
+      if (document.body.classList.contains("print-sheet")) return;
+      printState = printable.map(note => note.open);
+      printable.forEach(note => { note.open = true; });
+    });
+    addEventListener("afterprint", () => {
+      if (printState) printable.forEach((note, index) => { note.open = printState[index]; });
+      printState = undefined;
+      document.body.classList.remove("print-sheet");
+    });
+
+    function exposeAnchor() {
+      const id = location.hash.slice(1);
+      if (!id) return;
+      const target = document.getElementById(id);
+      if (!target) return;
+      let opened = false;
+      for (let node = target.closest('details'); node; node = node.parentElement.closest('details')) {
+        if (node.open) continue;
+        node.open = true;
+        opened = true;
+      }
+      if (opened) requestAnimationFrame(() => target.scrollIntoView());
+    }
+    addEventListener('hashchange', exposeAnchor);
+    exposeAnchor();
+  </script>
+</body>
+</html>
