@@ -3,13 +3,13 @@ title: "LLM 실행을 따라가는 OpenTelemetry 로깅과 트레이싱"
 description: "FastAPI부터 모델·도구 호출까지 요청 문맥을 연결하고, 로그·트레이스·메트릭을 수집하는 LLM Ops 구현 기록."
 date: 2026-09-21
 category: LLM Ops
-tags: [OpenTelemetry, Pydantic AI, FastAPI, OTLP, Observability]
+tags: [OpenTelemetry, FastAPI, LiteLLM, OTLP, Observability]
 order: 1
 ---
 
 NC AI에서 LLM과 에이전트의 실행을 관측하는 기능을 구현했다. AI 기능과 백엔드를 개발하면서, 그 기능이 실제로 어떤 경로를 거쳐 실행되고 어디에서 지연되거나 실패하는지 확인할 수 있도록 연결했다.
 
-내가 구현한 범위는 FastAPI·httpx와 Pydantic AI의 계측, 요청 문맥 전파, 표준 OpenTelemetry 로그·트레이스·메트릭의 OTLP 수집 경로, 환경별 배포 설정이다. 이 글에서는 그중 **하나의 요청을 모델과 도구 호출까지 따라가기 위한 구성**을 정리한다.
+[업무 에이전트 플랫폼](/posts/dainos-agentic-platform/)에서 LangGraph와 LangChain을 활용하고 팀의 LiteLLM 환경을 통해 모델을 호출했다. 내가 맡은 관측 작업은 FastAPI·httpx 요청과 에이전트의 모델·도구 호출을 OpenTelemetry로 연결하고, 로그·트레이스·메트릭을 OTLP로 수집하는 경로와 환경별 배포 설정을 구성하는 일이었다. 이 글에서는 **하나의 요청을 모델과 도구 호출까지 따라가는 방법**을 정리한다.
 
 ## HTTP 응답 하나로는 실행을 설명하기 어렵다
 
@@ -34,7 +34,7 @@ LLM 요청은 API에서 끝나지 않는다. 오케스트레이터가 실행을 
 
 OTLP HTTP exporter는 신호에 따라 `/v1/traces`, `/v1/metrics`, `/v1/logs`로 데이터를 보낸다. 공통 resource에는 서비스 식별 정보를 넣어 서로 다른 서비스의 데이터를 구분한다. OpenTelemetry도 이 신호들을 별도의 관측 데이터로 정의한다. [OpenTelemetry Signals](https://opentelemetry.io/docs/concepts/signals/)
 
-Pydantic AI의 내장 계측은 에이전트 실행과 모델·도구 호출을 관측하는 데 활용했다. 내가 사용한 구성에서는 에이전트 실행 아래에 모델 호출과 도구 실행 스팬이 만들어지고, 계측이 제공하는 사용량 메트릭은 설정한 meter 경로로 전달된다. 라이브러리의 기본 계측을 연결하는 역할과 애플리케이션의 로그를 만드는 역할을 분리한 것이다. [Pydantic AI 계측](https://pydantic.dev/docs/ai/integrations/logfire/)
+에이전트가 메일을 검색하고 요약하는 경우를 예로 들어 보자. 도구로 메일을 검색하는 시간과 모델이 요약을 생성하는 시간을 각각 확인하려면 한 요청 안에서 두 호출을 구분할 수 있어야 한다. 그래서 에이전트 실행 아래에 모델 호출과 도구 실행을 별도 스팬으로 기록하고, 사용량 메트릭은 meter를 통해 수집했다.
 
 ## 호출 관계와 검색할 문맥은 따로 연결한다
 
